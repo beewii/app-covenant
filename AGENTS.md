@@ -3,11 +3,11 @@
 Read README.md and the affected package doc.go before editing. The normative
 contract is contract/openapi.yaml, its schemas, protocol.md, synchronization.md
 and evolution.md. Preserve draft version and D1-D8 unless explicitly changing
-the contract with both consumers. Keep code and documentation in English with
+the contract with consumers. Keep code and documentation in English with
 ASCII punctuation; Unicode test data is intentional.
 
 Use the Go standard library for the harness. Never import application packages
-or depend on go-saas, Xolo, PostgreSQL, or this directory's location. Python
+or depend on consumer applications, PostgreSQL, or this directory's location. Python
 validators are isolated development tools. No nested Go module. No reference
 SaaS implementation in tests: use controlled responses and injected faults.
 

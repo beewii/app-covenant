@@ -2,7 +2,7 @@ openapi: 3.1.1
 info:
   title: Common provisioning contract
   version: 0.1.0-draft.1
-  description: Shared target draft, not current implementation. Xolo validation pending. Normative protocol.md
+  description: Shared provisioning draft for Beewii applications. Normative protocol.md
     and synchronization.md define semantics beyond schemas.
 jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
 servers:

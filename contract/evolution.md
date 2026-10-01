@@ -49,7 +49,7 @@ Do not add emails or full representations to the thin event profile.
 | --- | --- | --- |
 | 0a, documentation | This specification, schemas, examples, and scenario/matrix definitions | Delivered as a draft |
 | 0a, harness | Executable black-box runner, faulty-target checks, packaging/version pinning and CI consumption choice | Standalone runner and CI delivered locally; consumer CI pin awaits private repository publication |
-| 0b | Five PUTs conform; real mTLS tests; minimal manifest; request IDs; rate limiting; concurrent last-owner protection | Required next implementation work, not claimed complete |
+| 0b | Five PUTs conform; real mTLS tests; minimal manifest; request IDs; rate limiting; concurrent last-owner protection | go-saas local profile passes: 297 passed, 0 failed/blocked, 24 deferred; exit 0 |
 | 1 | Transactional audit/publication; effective-write events; rollback and reversed-commit guarantees | Target documented here |
 | 2 | Unit GETs, ETags, lists, cursor capture, replay, retention/410, conditional PUT | Target documented here |
 | 3 | Signed delivery, autonomous console recovery, worker/secret lifecycle and subscription design | Wire protocol only here |
@@ -58,10 +58,11 @@ Do not add emails or full representations to the thin event profile.
 | 6 | Explicit identity, account/principal uniqueness and provider logout | Out of scope |
 | 7 | Deletion, purge and retained audit actors | Out of scope |
 
-The existing go-saas code only exposes the five PUTs and health probes. It
-does not yet implement this contract's discovery, reads, validators, feed,
-rate limiting, or provisioning last-owner protections. The existing decoder
-also accepts some null/case variants through Go struct decoding; conformance
-to the declared non-null field types must be checked in phase 0b. This draft
-does not certify go-saas or Xolo. Partial phase results must be labelled as
-such; they are not full compatibility with the advertised target version.
+The go-saas local run on 2026-10-01 passes all applicable `0b` assertions,
+including request IDs, strict bodies, rate limiting and concurrent last-owner
+protection. Application tests also check durable values, timestamps and
+rejected writes. The consumer target now requires harness exit code 0.
+
+GET, ETag, publication and later-phase behavior remain outside this result.
+Each Beewii application must verify its own implementation against the draft.
+Phase 0a consumer CI closure still requires publication and an immutable pin.

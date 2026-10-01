@@ -204,9 +204,14 @@ func buildPlan(reserved string) []step {
 	for _, path := range []string{t1 + "/organizations/" + foreignOrg + "/members/" + mid, org + "/members/" + foreignMember, org + "/members/" + uuid(), t1 + "/organizations/" + uuid() + "/members/" + mid} {
 		add("S-10", "foreign-or-missing-membership-parent", path, bodies[4], 404, "parent_not_found", "")
 	}
-	for i := 1; i < 4; i++ {
-		path := strings.Replace(paths[i], t1, "/tenants/"+uuid(), 1)
-		add("S-10", "missing-tenant-parent", path, bodies[i], 404, "parent_not_found", "")
+	for i, family := range []string{"domains", "organizations", "members"} {
+		key := uuid()
+		if family == "domains" {
+			key = token() + ".example.test"
+		}
+		// Fresh keys isolate missing-parent validation from reassignment conflicts.
+		path := "/tenants/" + uuid() + "/" + family + "/" + key
+		add("S-10", "missing-tenant-parent-"+family, path, bodies[i+1], 404, "parent_not_found", "")
 	}
 	for _, id := range []string{"invalid", strings.ToUpper("abcdefab-1234-1234-1234-abcdefabcdef"), "%20" + uuid()} {
 		add("S-10", "invalid-key", "/tenants/"+id, tenantBody, 400, "invalid_representation", "")

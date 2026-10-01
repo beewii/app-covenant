@@ -9,14 +9,14 @@ belong to documentation phase 0a. Full target conformance includes phases 0b,
 
 ## Requirement and evidence matrix
 
-Finding IDs refer to the go-saas audit dated 2026-10-01. Descriptions below
-retain the evidence when this directory is extracted. Xolo has not been
-audited. Findings about future implementation do not imply application
-changes in this documentation delivery.
+Finding IDs record the initial go-saas audit dated 2026-10-01. They are a
+historical baseline, not current implementation status. See
+[delivery status](evolution.md) for the passing local `0b` profile and remaining
+phase boundaries. Results from one application do not certify other consumers.
 
-| Requirement | Normative section | Audit finding and observed gap | Scenarios | Phase |
+| Requirement | Normative section | Initial audit finding | Scenarios | Phase |
 | --- | --- | --- | --- | --- |
-| R-01 | protocol: Discovery | C-14: no manifest despite strict request decoding; C-52: go-saas `/v1` and Xolo `/v2` cannot declare compatibility | S-01, S-02 | 0b |
+| R-01 | protocol: Discovery | C-14: no manifest despite strict request decoding; C-52: different `/v1` and `/v2` prefixes cannot declare compatibility | S-01, S-02 | 0b |
 | R-02 | protocol: Authority | C-02: no real listener harness; C-17: request ID never read; C-18: no provisioning limiter | S-03, S-04, S-05 | 0b |
 | R-03 | protocol: Resources | C-11: resource UUID differs from identity; C-12: unique keys survive suspension; C-26: new reads needed; C-54: explicit domain table must be common | S-06, S-09, S-10 | 0b writes; 2 reads |
 | R-04 | protocol: Strict bodies | C-14: unknown fields are rejected; existing byte limits and normalization must survive extraction | S-07, S-08 | 0b |
@@ -36,9 +36,8 @@ changes in this documentation delivery.
 
 The runner accepts an instance base URL, CA trust, an authorized client
 certificate/key, supported contract version, and an explicitly selected phase.
-Run against disposable data only. In go-saas, create the three database roles
-before migrations, build assets before the binary, and start a real managed
-listener with a generated test CA. Test rejected certificates with real TLS,
+Run against disposable data only. The consumer fixture must prepare its
+storage, apply migrations and start a real listener with a generated test CA. Test rejected certificates with real TLS,
 not only fabricated handler state. Keep a second tenant with colliding keys
 and a second authorized URI for isolation and rate-limit tests.
 

@@ -1,10 +1,9 @@
 # Common provisioning contract
 
-Status: shared draft `0.1.0-draft.1`, prepared on 2026-10-01. This directory
-describes the target, not the API currently implemented by go-saas. Xolo's
-code has not been inspected; its maintainers must validate this draft before
-either application claims compatibility. The independent phase 0b harness is
-delivered at the module root; it does not add application endpoints or migrations.
+Status: shared draft `0.1.0-draft.1` for Beewii applications. This directory
+defines the target API independently of each application's implementation.
+Verify compatibility per profile; passing `0b` does not certify later phases.
+See [delivery status](evolution.md) for the current local verification result.
 
 This contract directory is self-contained within App Covenant.
 Its normative files do not depend on Go packages or the surrounding audit.
@@ -18,7 +17,7 @@ Its normative files do not depend on Go packages or the surrounding audit.
 | [synchronization.md](synchronization.md) | Normative lists, publication, recovery, and webhook protocol |
 | [evolution.md](evolution.md) | Compatibility, accepted decisions, and delivery boundaries |
 | [examples/index.json](examples/index.json) | Fixture expectations and schema pointers |
-| [conformance.md](conformance.md) | Requirement-to-audit matrix and future harness scenarios |
+| [conformance.md](conformance.md) | Requirements, audit baseline and conformance scenarios |
 | [validation.md](validation.md) | Static validation procedure and its limits |
 
 MUST, MUST NOT, SHOULD, and MAY express requirements. OpenAPI defines the wire

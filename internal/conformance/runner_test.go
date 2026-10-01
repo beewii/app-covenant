@@ -422,3 +422,26 @@ func TestRateLimitFaults(t *testing.T) {
 		})
 	}
 }
+
+func TestMissingParentFixturesDoNotAlsoConflictWithExistingKeys(t *testing.T) {
+	seen := map[string]bool{}
+	checked := 0
+	for _, step := range buildPlan("reserved.example.test") {
+		key := step.path[strings.LastIndex(step.path, "/")+1:]
+		key, err := url.PathUnescape(key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		key = strings.ToLower(strings.TrimSpace(key))
+		if strings.HasPrefix(step.label, "missing-tenant-parent-") {
+			checked++
+			if seen[key] {
+				t.Fatalf("missing-parent fixture reuses an existing resource key: %s", step.label)
+			}
+		}
+		seen[key] = true
+	}
+	if checked != 3 {
+		t.Fatal("missing parent fixture family")
+	}
+}
