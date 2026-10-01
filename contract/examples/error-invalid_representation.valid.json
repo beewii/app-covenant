@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "invalid_representation",
+    "message": "Example error message."
+  }
+}

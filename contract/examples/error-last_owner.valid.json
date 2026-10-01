@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "last_owner",
+    "message": "Example error message."
+  }
+}

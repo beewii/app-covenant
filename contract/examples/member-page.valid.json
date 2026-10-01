@@ -1,0 +1,18 @@
+{
+  "items": [
+    {
+      "key": {
+        "tenant_id": "00000000-0000-0000-0000-000000000101",
+        "member_id": "00000000-0000-0000-0000-000000000103"
+      },
+      "representation": {
+        "email": "owner@example.test",
+        "display_name": "Demo Owner",
+        "tenant_role": "owner",
+        "status": "active"
+      },
+      "etag": "W/\"u-1790812800123456\""
+    }
+  ],
+  "next_cursor": null
+}

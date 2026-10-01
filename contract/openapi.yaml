@@ -1,0 +1,864 @@
+openapi: 3.1.1
+info:
+  title: Common provisioning contract
+  version: 0.1.0-draft.1
+  description: Shared target draft, not current implementation. Xolo validation pending. Normative protocol.md
+    and synchronization.md define semantics beyond schemas.
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+servers:
+- url: '{baseUrl}'
+  description: Replace with the configured instance HTTPS base URL, including its path prefix. Prefix
+    is not contract version.
+  variables:
+    baseUrl:
+      default: https://instance.example.test/v1
+security:
+- mutualTLS: []
+paths:
+  /manifest:
+    get:
+      operationId: getManifest
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      responses:
+        '200':
+          description: Successful response.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/resources.schema.json#/$defs/Manifest
+              examples:
+                example:
+                  externalValue: ./examples/manifest.valid.json
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+      description: Read before any write. Exact draft compatibility; a missing manifest is not conformant.
+  /tenants/{tenantID}:
+    parameters:
+    - $ref: '#/components/parameters/TenantID'
+    get:
+      operationId: getTenant
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      responses:
+        '200':
+          description: Normalized resource.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/resources.schema.json#/$defs/TenantRepresentation
+              examples:
+                example:
+                  externalValue: ./examples/tenant-representation.valid.json
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    put:
+      operationId: putTenant
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Normalized resource.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/resources.schema.json#/$defs/TenantRepresentation
+              examples:
+                example:
+                  externalValue: ./examples/tenant-representation.valid.json
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+      description: Full-state create, update or no-op; always 200. Normalize before comparison. Body maximum
+        1048576 bytes; required roles and last-owner rules apply. See protocol.md.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas/resources.schema.json#/$defs/TenantRequest
+            examples:
+              canonical:
+                externalValue: ./examples/tenant-request.valid.json
+              normalization:
+                externalValue: ./examples/tenant-normalization.valid.json
+  /tenants:
+    parameters: []
+    get:
+      operationId: listTenants
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/ListCursor'
+      responses:
+        '200':
+          description: Successful response.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/resources.schema.json#/$defs/TenantPage
+              examples:
+                example:
+                  externalValue: ./examples/tenant-page.valid.json
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '410':
+          $ref: '#/components/responses/CursorExpired'
+      description: Both statuses; ascending immutable keys; no cross-page snapshot. See synchronization.md.
+  /tenants/{tenantID}/domains/{hostname}:
+    parameters:
+    - $ref: '#/components/parameters/TenantID'
+    - $ref: '#/components/parameters/Hostname'
+    get:
+      operationId: getDomain
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      responses:
+        '200':
+          description: Normalized resource.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/resources.schema.json#/$defs/DomainRepresentation
+              examples:
+                example:
+                  externalValue: ./examples/tenant-domain-representation.valid.json
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    put:
+      operationId: putDomain
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Normalized resource.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/resources.schema.json#/$defs/DomainRepresentation
+              examples:
+                example:
+                  externalValue: ./examples/tenant-domain-representation.valid.json
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+      description: Full-state create, update or no-op; always 200. Normalize before comparison. Body maximum
+        1048576 bytes; required roles and last-owner rules apply. See protocol.md.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas/resources.schema.json#/$defs/DomainRequest
+            examples:
+              canonical:
+                externalValue: ./examples/tenant-domain-request.valid.json
+              normalization:
+                externalValue: ./examples/tenant-domain-normalization.valid.json
+  /tenants/{tenantID}/domains:
+    parameters:
+    - $ref: '#/components/parameters/TenantID'
+    get:
+      operationId: listDomains
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/ListCursor'
+      responses:
+        '200':
+          description: Successful response.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/resources.schema.json#/$defs/DomainPage
+              examples:
+                example:
+                  externalValue: ./examples/tenant-domain-page.valid.json
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '410':
+          $ref: '#/components/responses/CursorExpired'
+      description: Both statuses; ascending immutable keys; no cross-page snapshot. See synchronization.md.
+  /tenants/{tenantID}/organizations/{organizationID}:
+    parameters:
+    - $ref: '#/components/parameters/TenantID'
+    - $ref: '#/components/parameters/OrganizationID'
+    get:
+      operationId: getOrganization
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      responses:
+        '200':
+          description: Normalized resource.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/resources.schema.json#/$defs/OrganizationRepresentation
+              examples:
+                example:
+                  externalValue: ./examples/organization-representation.valid.json
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    put:
+      operationId: putOrganization
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Normalized resource.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/resources.schema.json#/$defs/OrganizationRepresentation
+              examples:
+                example:
+                  externalValue: ./examples/organization-representation.valid.json
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+      description: Full-state create, update or no-op; always 200. Normalize before comparison. Body maximum
+        1048576 bytes; required roles and last-owner rules apply. See protocol.md.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas/resources.schema.json#/$defs/OrganizationRequest
+            examples:
+              canonical:
+                externalValue: ./examples/organization-request.valid.json
+              normalization:
+                externalValue: ./examples/organization-normalization.valid.json
+  /tenants/{tenantID}/organizations:
+    parameters:
+    - $ref: '#/components/parameters/TenantID'
+    get:
+      operationId: listOrganizations
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/ListCursor'
+      responses:
+        '200':
+          description: Successful response.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/resources.schema.json#/$defs/OrganizationPage
+              examples:
+                example:
+                  externalValue: ./examples/organization-page.valid.json
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '410':
+          $ref: '#/components/responses/CursorExpired'
+      description: Both statuses; ascending immutable keys; no cross-page snapshot. See synchronization.md.
+  /tenants/{tenantID}/members/{memberID}:
+    parameters:
+    - $ref: '#/components/parameters/TenantID'
+    - $ref: '#/components/parameters/MemberID'
+    get:
+      operationId: getMember
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      responses:
+        '200':
+          description: Normalized resource.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/resources.schema.json#/$defs/MemberRepresentation
+              examples:
+                example:
+                  externalValue: ./examples/member-representation.valid.json
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    put:
+      operationId: putMember
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Normalized resource.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/resources.schema.json#/$defs/MemberRepresentation
+              examples:
+                example:
+                  externalValue: ./examples/member-representation.valid.json
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+      description: Full-state create, update or no-op; always 200. Normalize before comparison. Body maximum
+        1048576 bytes; required roles and last-owner rules apply. See protocol.md.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas/resources.schema.json#/$defs/MemberRequest
+            examples:
+              canonical:
+                externalValue: ./examples/member-request.valid.json
+              normalization:
+                externalValue: ./examples/member-normalization.valid.json
+  /tenants/{tenantID}/members:
+    parameters:
+    - $ref: '#/components/parameters/TenantID'
+    get:
+      operationId: listMembers
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/ListCursor'
+      responses:
+        '200':
+          description: Successful response.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/resources.schema.json#/$defs/MemberPage
+              examples:
+                example:
+                  externalValue: ./examples/member-page.valid.json
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '410':
+          $ref: '#/components/responses/CursorExpired'
+      description: Both statuses; ascending immutable keys; no cross-page snapshot. See synchronization.md.
+  /tenants/{tenantID}/organizations/{organizationID}/members/{memberID}:
+    parameters:
+    - $ref: '#/components/parameters/TenantID'
+    - $ref: '#/components/parameters/OrganizationID'
+    - $ref: '#/components/parameters/MemberID'
+    get:
+      operationId: getMembership
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      responses:
+        '200':
+          description: Normalized resource.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/resources.schema.json#/$defs/MembershipRepresentation
+              examples:
+                example:
+                  externalValue: ./examples/organization-membership-representation.valid.json
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    put:
+      operationId: putMembership
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Normalized resource.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/resources.schema.json#/$defs/MembershipRepresentation
+              examples:
+                example:
+                  externalValue: ./examples/organization-membership-representation.valid.json
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+      description: Full-state create, update or no-op; always 200. Normalize before comparison. Body maximum
+        1048576 bytes; required roles and last-owner rules apply. See protocol.md.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas/resources.schema.json#/$defs/MembershipRequest
+            examples:
+              canonical:
+                externalValue: ./examples/organization-membership-request.valid.json
+              normalization:
+                externalValue: ./examples/organization-membership-normalization.valid.json
+  /tenants/{tenantID}/organizations/{organizationID}/members:
+    parameters:
+    - $ref: '#/components/parameters/TenantID'
+    - $ref: '#/components/parameters/OrganizationID'
+    get:
+      operationId: listMemberships
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/ListCursor'
+      responses:
+        '200':
+          description: Successful response.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/resources.schema.json#/$defs/MembershipPage
+              examples:
+                example:
+                  externalValue: ./examples/organization-membership-page.valid.json
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '410':
+          $ref: '#/components/responses/CursorExpired'
+      description: Both statuses; ascending immutable keys; no cross-page snapshot. See synchronization.md.
+  /events/cursor:
+    get:
+      operationId: captureEventCursor
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      responses:
+        '200':
+          description: Successful response.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/resources.schema.json#/$defs/CursorCapture
+              examples:
+                example:
+                  externalValue: ./examples/event-cursor.valid.json
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+      description: Capture the safe published horizon BEFORE listing any resource. Valid even for an empty
+        feed.
+  /events:
+    get:
+      operationId: listEvents
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      - $ref: '#/components/parameters/EventCursor'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Successful response.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/resources.schema.json#/$defs/EventPage
+              examples:
+                example:
+                  externalValue: ./examples/event-page-empty.valid.json
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '410':
+          $ref: '#/components/responses/CursorExpired'
+      description: At-least-once replay after the cursor in published sequence order, with possible gaps.
+        Not commit order. Re-read referenced resources; fully rebuild after 410.
+components:
+  securitySchemes:
+    mutualTLS:
+      type: mutualTLS
+      description: TLS 1.3; verified client chain; exactly one URI SAN exactly matching the instance allowlist.
+  parameters:
+    TenantID:
+      name: tenantID
+      in: path
+      required: true
+      schema:
+        $ref: ./schemas/resources.schema.json#/$defs/UUID
+    OrganizationID:
+      name: organizationID
+      in: path
+      required: true
+      schema:
+        $ref: ./schemas/resources.schema.json#/$defs/UUID
+    MemberID:
+      name: memberID
+      in: path
+      required: true
+      schema:
+        $ref: ./schemas/resources.schema.json#/$defs/UUID
+    Hostname:
+      name: hostname
+      in: path
+      required: true
+      schema:
+        type: string
+      description: Decoded hostname is trimmed/lowercased before validation; see protocol.md. Use the
+        canonical hostname on reads.
+    RequestID:
+      name: X-Request-ID
+      in: header
+      schema:
+        type: string
+      description: A single value matching ^[0-9a-f]{32}$ is echoed; missing or invalid input is replaced
+        with a random local ID, not rejected.
+    IfMatch:
+      name: If-Match
+      in: header
+      schema:
+        type: string
+      description: Optional * or entity-tag list. Origin performs weak comparison, an explicit RFC 9110
+        deviation. See protocol.md. Malformed syntax is 400; stale or missing resource is 412.
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 1000
+        default: 100
+    ListCursor:
+      name: cursor
+      in: query
+      schema:
+        $ref: ./schemas/resources.schema.json#/$defs/Cursor
+      description: Omit on first page. Bound to instance, collection, parent and effective limit.
+    EventCursor:
+      name: cursor
+      in: query
+      required: true
+      schema:
+        $ref: ./schemas/resources.schema.json#/$defs/Cursor
+      description: Exclusive published position from /events/cursor or /events; independent of page size.
+  headers:
+    RequestID:
+      required: true
+      schema:
+        $ref: ./schemas/resources.schema.json#/$defs/RequestID
+      description: Selected request correlation ID.
+    ETag:
+      required: true
+      schema:
+        $ref: ./schemas/resources.schema.json#/$defs/ETag
+      description: Validator of the returned normalized representation.
+    RetryAfter:
+      required: true
+      schema:
+        type: string
+        pattern: ^[1-9][0-9]*(?![\s\S])
+      description: Positive integer seconds before retry.
+  responses:
+    BadRequest:
+      description: invalid_json, invalid_representation, invalid_hostname, invalid_precondition, invalid_cursor,
+        invalid_parameter. See protocol.md for operation-specific applicability.
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestID'
+      content:
+        application/json:
+          schema:
+            $ref: ./schemas/resources.schema.json#/$defs/BadRequestError
+    Forbidden:
+      description: client_certificate_rejected. See protocol.md for operation-specific applicability.
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestID'
+      content:
+        application/json:
+          schema:
+            $ref: ./schemas/resources.schema.json#/$defs/ForbiddenError
+    NotFound:
+      description: not_found, parent_not_found. See protocol.md for operation-specific applicability.
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestID'
+      content:
+        application/json:
+          schema:
+            $ref: ./schemas/resources.schema.json#/$defs/NotFoundError
+    Conflict:
+      description: conflict, last_owner. See protocol.md for operation-specific applicability.
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestID'
+      content:
+        application/json:
+          schema:
+            $ref: ./schemas/resources.schema.json#/$defs/ConflictError
+    CursorExpired:
+      description: cursor_expired. See protocol.md for operation-specific applicability.
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestID'
+      content:
+        application/json:
+          schema:
+            $ref: ./schemas/resources.schema.json#/$defs/CursorExpiredError
+    PreconditionFailed:
+      description: precondition_failed. See protocol.md for operation-specific applicability.
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestID'
+      content:
+        application/json:
+          schema:
+            $ref: ./schemas/resources.schema.json#/$defs/PreconditionFailedError
+    UnsupportedMediaType:
+      description: unsupported_media_type. See protocol.md for operation-specific applicability.
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestID'
+      content:
+        application/json:
+          schema:
+            $ref: ./schemas/resources.schema.json#/$defs/UnsupportedMediaTypeError
+    RateLimited:
+      description: rate_limited. See protocol.md for operation-specific applicability.
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestID'
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+      content:
+        application/json:
+          schema:
+            $ref: ./schemas/resources.schema.json#/$defs/RateLimitedError
+    InternalError:
+      description: internal_error. See protocol.md for operation-specific applicability.
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestID'
+      content:
+        application/json:
+          schema:
+            $ref: ./schemas/resources.schema.json#/$defs/InternalErrorError

@@ -1,0 +1,416 @@
+{
+  "description": "Data fixtures, not an executable harness. schema_valid covers JSON Schema only; contract_valid additionally covers protocol.md. Cursor strings are illustrative, not server-issued tokens. Resolve schema relative to this index.",
+  "fixtures": [
+    {
+      "file": "tenant-request.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/TenantRequest",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "tenant-representation.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/TenantRepresentation",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "tenant-request.invalid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/TenantRequest",
+      "schema_valid": false,
+      "contract_valid": false,
+      "reason": "Unknown property; HTTP 400 invalid_json."
+    },
+    {
+      "file": "tenant-page.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/TenantPage",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "tenant-event.valid.json",
+      "schema": "../schemas/events.schema.json",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "tenant-event.invalid.json",
+      "schema": "../schemas/events.schema.json",
+      "schema_valid": false,
+      "contract_valid": false,
+      "reason": "Event data must contain only resource_type, key and etag."
+    },
+    {
+      "file": "tenant-normalization.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/TenantRequest",
+      "schema_valid": true,
+      "contract_valid": true,
+      "expected_representation": {
+        "slug": "demo",
+        "name": "Demo tenant",
+        "status": "active"
+      }
+    },
+    {
+      "file": "tenant-domain-request.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/DomainRequest",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "tenant-domain-representation.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/DomainRepresentation",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "tenant-domain-request.invalid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/DomainRequest",
+      "schema_valid": false,
+      "contract_valid": false,
+      "reason": "Unknown property; HTTP 400 invalid_json."
+    },
+    {
+      "file": "tenant-domain-page.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/DomainPage",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "tenant-domain-event.valid.json",
+      "schema": "../schemas/events.schema.json",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "tenant-domain-event.invalid.json",
+      "schema": "../schemas/events.schema.json",
+      "schema_valid": false,
+      "contract_valid": false,
+      "reason": "Event data must contain only resource_type, key and etag."
+    },
+    {
+      "file": "tenant-domain-normalization.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/DomainRequest",
+      "schema_valid": true,
+      "contract_valid": true,
+      "expected_representation": {
+        "status": "active"
+      }
+    },
+    {
+      "file": "organization-request.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/OrganizationRequest",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "organization-representation.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/OrganizationRepresentation",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "organization-request.invalid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/OrganizationRequest",
+      "schema_valid": false,
+      "contract_valid": false,
+      "reason": "Unknown property; HTTP 400 invalid_json."
+    },
+    {
+      "file": "organization-page.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/OrganizationPage",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "organization-event.valid.json",
+      "schema": "../schemas/events.schema.json",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "organization-event.invalid.json",
+      "schema": "../schemas/events.schema.json",
+      "schema_valid": false,
+      "contract_valid": false,
+      "reason": "Event data must contain only resource_type, key and etag."
+    },
+    {
+      "file": "organization-normalization.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/OrganizationRequest",
+      "schema_valid": true,
+      "contract_valid": true,
+      "expected_representation": {
+        "slug": "main",
+        "name": "Main organization",
+        "status": "active"
+      }
+    },
+    {
+      "file": "member-request.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/MemberRequest",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "member-representation.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/MemberRepresentation",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "member-request.invalid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/MemberRequest",
+      "schema_valid": false,
+      "contract_valid": false,
+      "reason": "Unknown property; HTTP 400 invalid_json."
+    },
+    {
+      "file": "member-page.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/MemberPage",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "member-event.valid.json",
+      "schema": "../schemas/events.schema.json",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "member-event.invalid.json",
+      "schema": "../schemas/events.schema.json",
+      "schema_valid": false,
+      "contract_valid": false,
+      "reason": "Event data must contain only resource_type, key and etag."
+    },
+    {
+      "file": "member-normalization.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/MemberRequest",
+      "schema_valid": true,
+      "contract_valid": true,
+      "expected_representation": {
+        "email": "owner@example.test",
+        "display_name": "Demo Owner",
+        "tenant_role": "owner",
+        "status": "active"
+      }
+    },
+    {
+      "file": "organization-membership-request.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/MembershipRequest",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "organization-membership-representation.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/MembershipRepresentation",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "organization-membership-request.invalid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/MembershipRequest",
+      "schema_valid": false,
+      "contract_valid": false,
+      "reason": "Unknown property; HTTP 400 invalid_json."
+    },
+    {
+      "file": "organization-membership-page.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/MembershipPage",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "organization-membership-event.valid.json",
+      "schema": "../schemas/events.schema.json",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "organization-membership-event.invalid.json",
+      "schema": "../schemas/events.schema.json",
+      "schema_valid": false,
+      "contract_valid": false,
+      "reason": "Event data must contain only resource_type, key and etag."
+    },
+    {
+      "file": "organization-membership-normalization.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/MembershipRequest",
+      "schema_valid": true,
+      "contract_valid": true,
+      "expected_representation": {
+        "role": "owner",
+        "status": "active"
+      }
+    },
+    {
+      "file": "manifest.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/Manifest",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "member-role-missing.invalid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/MemberRequest",
+      "schema_valid": false,
+      "contract_valid": false,
+      "reason": "Missing required tenant_role; HTTP 400 invalid_representation."
+    },
+    {
+      "file": "membership-role-missing.invalid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/MembershipRequest",
+      "schema_valid": false,
+      "contract_valid": false,
+      "reason": "Missing required role; HTTP 400 invalid_representation."
+    },
+    {
+      "file": "tenant-byte-limit.invalid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/TenantRequest",
+      "schema_valid": true,
+      "contract_valid": false,
+      "reason": "202 UTF-8 bytes after normalization; schema shape valid, HTTP 400 invalid_representation."
+    },
+    {
+      "file": "member-clear-display-name.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/MemberRequest",
+      "schema_valid": true,
+      "contract_valid": true,
+      "expected_representation": {
+        "email": "owner@example.test",
+        "tenant_role": "owner",
+        "status": "active"
+      }
+    },
+    {
+      "file": "tenant-page-empty.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/TenantPage",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "event-cursor.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/CursorCapture",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "event-page-empty.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/EventPage",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "error-invalid_json.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/BadRequestError",
+      "schema_valid": true,
+      "contract_valid": true,
+      "http_status": 400
+    },
+    {
+      "file": "error-invalid_representation.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/BadRequestError",
+      "schema_valid": true,
+      "contract_valid": true,
+      "http_status": 400
+    },
+    {
+      "file": "error-invalid_hostname.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/BadRequestError",
+      "schema_valid": true,
+      "contract_valid": true,
+      "http_status": 400
+    },
+    {
+      "file": "error-invalid_precondition.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/BadRequestError",
+      "schema_valid": true,
+      "contract_valid": true,
+      "http_status": 400
+    },
+    {
+      "file": "error-invalid_cursor.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/BadRequestError",
+      "schema_valid": true,
+      "contract_valid": true,
+      "http_status": 400
+    },
+    {
+      "file": "error-invalid_parameter.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/BadRequestError",
+      "schema_valid": true,
+      "contract_valid": true,
+      "http_status": 400
+    },
+    {
+      "file": "error-client_certificate_rejected.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/ForbiddenError",
+      "schema_valid": true,
+      "contract_valid": true,
+      "http_status": 403
+    },
+    {
+      "file": "error-not_found.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/NotFoundError",
+      "schema_valid": true,
+      "contract_valid": true,
+      "http_status": 404
+    },
+    {
+      "file": "error-parent_not_found.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/NotFoundError",
+      "schema_valid": true,
+      "contract_valid": true,
+      "http_status": 404
+    },
+    {
+      "file": "error-conflict.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/ConflictError",
+      "schema_valid": true,
+      "contract_valid": true,
+      "http_status": 409
+    },
+    {
+      "file": "error-last_owner.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/ConflictError",
+      "schema_valid": true,
+      "contract_valid": true,
+      "http_status": 409
+    },
+    {
+      "file": "error-cursor_expired.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/CursorExpiredError",
+      "schema_valid": true,
+      "contract_valid": true,
+      "http_status": 410
+    },
+    {
+      "file": "error-precondition_failed.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/PreconditionFailedError",
+      "schema_valid": true,
+      "contract_valid": true,
+      "http_status": 412
+    },
+    {
+      "file": "error-unsupported_media_type.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/UnsupportedMediaTypeError",
+      "schema_valid": true,
+      "contract_valid": true,
+      "http_status": 415
+    },
+    {
+      "file": "error-rate_limited.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/RateLimitedError",
+      "schema_valid": true,
+      "contract_valid": true,
+      "http_status": 429
+    },
+    {
+      "file": "error-internal_error.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/InternalErrorError",
+      "schema_valid": true,
+      "contract_valid": true,
+      "http_status": 500
+    }
+  ]
+}

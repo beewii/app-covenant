@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "cursor_expired",
+    "message": "Example error message."
+  }
+}

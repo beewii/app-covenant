@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "invalid_parameter",
+    "message": "Example error message."
+  }
+}

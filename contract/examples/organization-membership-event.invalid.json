@@ -1,0 +1,23 @@
+{
+  "specversion": "1.0",
+  "id": "00000000-0000-0000-0000-000000000205",
+  "source": "https://instance.example.test",
+  "type": "organization_membership.created.v1",
+  "time": "2026-10-01T00:00:00.123456Z",
+  "datacontenttype": "application/json",
+  "sequence": "5",
+  "requestid": "0123456789abcdef0123456789abcdef",
+  "data": {
+    "resource_type": "organization_membership",
+    "key": {
+      "tenant_id": "00000000-0000-0000-0000-000000000101",
+      "organization_id": "00000000-0000-0000-0000-000000000102",
+      "member_id": "00000000-0000-0000-0000-000000000103"
+    },
+    "etag": "W/\"u-1790812800123456\"",
+    "representation": {
+      "role": "owner",
+      "status": "active"
+    }
+  }
+}

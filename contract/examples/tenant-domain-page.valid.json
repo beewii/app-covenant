@@ -1,0 +1,15 @@
+{
+  "items": [
+    {
+      "key": {
+        "tenant_id": "00000000-0000-0000-0000-000000000101",
+        "hostname": "demo.example.test"
+      },
+      "representation": {
+        "status": "active"
+      },
+      "etag": "W/\"u-1790812800123456\""
+    }
+  ],
+  "next_cursor": null
+}

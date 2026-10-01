@@ -1,0 +1,926 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Common provisioning resources, draft 0.1.0-draft.1",
+  "$defs": {
+    "UUID": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "Hostname": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 253,
+      "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*(?![\\s\\S])",
+      "description": "Canonical hostname; additionally reject IP addresses and the reserved application hostname under protocol.md."
+    },
+    "ETag": {
+      "type": "string",
+      "pattern": "^W/\"u-[0-9]+\"(?![\\s\\S])",
+      "examples": [
+        "W/\"u-1790812800123456\""
+      ]
+    },
+    "RequestID": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}(?![\\s\\S])"
+    },
+    "Cursor": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Opaque token. Syntax, authenticity, scope and retention are server-validated."
+    },
+    "Status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "suspended"
+      ]
+    },
+    "TenantRole": {
+      "type": "string",
+      "enum": [
+        "owner",
+        "member"
+      ]
+    },
+    "OrganizationRole": {
+      "type": "string",
+      "enum": [
+        "owner",
+        "admin",
+        "member"
+      ]
+    },
+    "Slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 63,
+      "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?![\\s\\S])"
+    },
+    "Name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]*(?![\\s\\S])",
+      "x-maxUtf8Bytes": 200,
+      "description": "Normalized UTF-8 text. Also enforce byte length and normalization from protocol.md; maxLength counts characters."
+    },
+    "Email": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 320,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]*(?![\\s\\S])",
+      "x-maxUtf8Bytes": 320,
+      "description": "Trimmed lowercase text containing @, at most 320 UTF-8 bytes. Intentionally not format: email.",
+      "allOf": [
+        {
+          "pattern": "@"
+        }
+      ]
+    },
+    "DisplayName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]*(?![\\s\\S])",
+      "x-maxUtf8Bytes": 200,
+      "description": "Normalized UTF-8 text. Also enforce byte length and normalization from protocol.md; maxLength counts characters."
+    },
+    "Manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "contract_version"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contract_version": {
+          "const": "0.1.0-draft.1",
+          "type": "string"
+        }
+      }
+    },
+    "TenantKey": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenant_id"
+      ],
+      "properties": {
+        "tenant_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      }
+    },
+    "TenantRepresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slug",
+        "name",
+        "status"
+      ],
+      "properties": {
+        "slug": {
+          "$ref": "#/$defs/Slug"
+        },
+        "name": {
+          "$ref": "#/$defs/Name"
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        }
+      }
+    },
+    "TenantRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slug",
+        "name",
+        "status"
+      ],
+      "properties": {
+        "slug": {
+          "type": "string",
+          "description": "Normalize and validate under protocol.md after decoding. JSON Schema alone does not enforce the normalized value or its UTF-8 byte count."
+        },
+        "name": {
+          "type": "string",
+          "description": "Normalize and validate under protocol.md after decoding. JSON Schema alone does not enforce the normalized value or its UTF-8 byte count."
+        },
+        "status": {
+          "type": "string",
+          "description": "Trim Unicode whitespace, then require active or suspended; case-sensitive."
+        }
+      }
+    },
+    "TenantItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "representation",
+        "etag"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/TenantKey"
+        },
+        "representation": {
+          "$ref": "#/$defs/TenantRepresentation"
+        },
+        "etag": {
+          "$ref": "#/$defs/ETag"
+        }
+      }
+    },
+    "TenantPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/TenantItem"
+          }
+        },
+        "next_cursor": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Cursor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "DomainKey": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenant_id",
+        "hostname"
+      ],
+      "properties": {
+        "tenant_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "hostname": {
+          "$ref": "#/$defs/Hostname"
+        }
+      }
+    },
+    "DomainRepresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/Status"
+        }
+      }
+    },
+    "DomainRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "Trim Unicode whitespace, then require active or suspended; case-sensitive."
+        }
+      }
+    },
+    "DomainItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "representation",
+        "etag"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/DomainKey"
+        },
+        "representation": {
+          "$ref": "#/$defs/DomainRepresentation"
+        },
+        "etag": {
+          "$ref": "#/$defs/ETag"
+        }
+      }
+    },
+    "DomainPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/DomainItem"
+          }
+        },
+        "next_cursor": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Cursor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "OrganizationKey": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenant_id",
+        "organization_id"
+      ],
+      "properties": {
+        "tenant_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "organization_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      }
+    },
+    "OrganizationRepresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slug",
+        "name",
+        "status"
+      ],
+      "properties": {
+        "slug": {
+          "$ref": "#/$defs/Slug"
+        },
+        "name": {
+          "$ref": "#/$defs/Name"
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        }
+      }
+    },
+    "OrganizationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slug",
+        "name",
+        "status"
+      ],
+      "properties": {
+        "slug": {
+          "type": "string",
+          "description": "Normalize and validate under protocol.md after decoding. JSON Schema alone does not enforce the normalized value or its UTF-8 byte count."
+        },
+        "name": {
+          "type": "string",
+          "description": "Normalize and validate under protocol.md after decoding. JSON Schema alone does not enforce the normalized value or its UTF-8 byte count."
+        },
+        "status": {
+          "type": "string",
+          "description": "Trim Unicode whitespace, then require active or suspended; case-sensitive."
+        }
+      }
+    },
+    "OrganizationItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "representation",
+        "etag"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/OrganizationKey"
+        },
+        "representation": {
+          "$ref": "#/$defs/OrganizationRepresentation"
+        },
+        "etag": {
+          "$ref": "#/$defs/ETag"
+        }
+      }
+    },
+    "OrganizationPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/OrganizationItem"
+          }
+        },
+        "next_cursor": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Cursor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "MemberKey": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenant_id",
+        "member_id"
+      ],
+      "properties": {
+        "tenant_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "member_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      }
+    },
+    "MemberRepresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "email",
+        "tenant_role",
+        "status"
+      ],
+      "properties": {
+        "email": {
+          "$ref": "#/$defs/Email"
+        },
+        "display_name": {
+          "$ref": "#/$defs/DisplayName"
+        },
+        "tenant_role": {
+          "$ref": "#/$defs/TenantRole"
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        }
+      }
+    },
+    "MemberRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "email",
+        "tenant_role",
+        "status"
+      ],
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Normalize and validate under protocol.md after decoding. JSON Schema alone does not enforce the normalized value or its UTF-8 byte count."
+        },
+        "display_name": {
+          "type": "string",
+          "description": "Normalize and validate under protocol.md after decoding. JSON Schema alone does not enforce the normalized value or its UTF-8 byte count."
+        },
+        "tenant_role": {
+          "type": "string",
+          "description": "Trim Unicode whitespace, then require a role from protocol.md; case-sensitive and required."
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        }
+      }
+    },
+    "MemberItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "representation",
+        "etag"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/MemberKey"
+        },
+        "representation": {
+          "$ref": "#/$defs/MemberRepresentation"
+        },
+        "etag": {
+          "$ref": "#/$defs/ETag"
+        }
+      }
+    },
+    "MemberPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/MemberItem"
+          }
+        },
+        "next_cursor": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Cursor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "MembershipKey": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenant_id",
+        "organization_id",
+        "member_id"
+      ],
+      "properties": {
+        "tenant_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "organization_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "member_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      }
+    },
+    "MembershipRepresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "status"
+      ],
+      "properties": {
+        "role": {
+          "$ref": "#/$defs/OrganizationRole"
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        }
+      }
+    },
+    "MembershipRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "status"
+      ],
+      "properties": {
+        "role": {
+          "type": "string",
+          "description": "Trim Unicode whitespace, then require a role from protocol.md; case-sensitive and required."
+        },
+        "status": {
+          "type": "string",
+          "description": "Trim Unicode whitespace, then require active or suspended; case-sensitive."
+        }
+      }
+    },
+    "MembershipItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "representation",
+        "etag"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/MembershipKey"
+        },
+        "representation": {
+          "$ref": "#/$defs/MembershipRepresentation"
+        },
+        "etag": {
+          "$ref": "#/$defs/ETag"
+        }
+      }
+    },
+    "MembershipPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/MembershipItem"
+          }
+        },
+        "next_cursor": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Cursor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "BadRequestError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "invalid_json",
+                "invalid_representation",
+                "invalid_hostname",
+                "invalid_precondition",
+                "invalid_cursor",
+                "invalid_parameter"
+              ]
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "ForbiddenError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "client_certificate_rejected"
+              ]
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "NotFoundError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "not_found",
+                "parent_not_found"
+              ]
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "ConflictError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "conflict",
+                "last_owner"
+              ]
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "CursorExpiredError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "cursor_expired"
+              ]
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "PreconditionFailedError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "precondition_failed"
+              ]
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "UnsupportedMediaTypeError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "unsupported_media_type"
+              ]
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "RateLimitedError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "rate_limited"
+              ]
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "InternalErrorError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "internal_error"
+              ]
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "CursorCapture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cursor"
+      ],
+      "properties": {
+        "cursor": {
+          "$ref": "#/$defs/Cursor"
+        }
+      }
+    },
+    "EventPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "next_cursor",
+        "has_more"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "events.schema.json"
+          }
+        },
+        "next_cursor": {
+          "$ref": "#/$defs/Cursor"
+        },
+        "has_more": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

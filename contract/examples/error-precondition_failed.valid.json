@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "precondition_failed",
+    "message": "Example error message."
+  }
+}

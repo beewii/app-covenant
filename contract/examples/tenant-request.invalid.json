@@ -1,0 +1,6 @@
+{
+  "slug": "demo",
+  "name": "Demo tenant",
+  "status": "active",
+  "unexpected": true
+}

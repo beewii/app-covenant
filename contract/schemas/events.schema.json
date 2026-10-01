@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Provisioning CloudEvents 1.0 profile, draft 0.1.0-draft.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "specversion",
+    "id",
+    "source",
+    "type",
+    "time",
+    "datacontenttype",
+    "sequence",
+    "requestid",
+    "data"
+  ],
+  "properties": {
+    "specversion": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "id": {
+      "$ref": "resources.schema.json#/$defs/UUID"
+    },
+    "source": {
+      "type": "string",
+      "format": "uri",
+      "minLength": 1,
+      "description": "Stable absolute instance URI, independent of the provisioning path prefix."
+    },
+    "type": {
+      "type": "string"
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "datacontenttype": {
+      "type": "string",
+      "const": "application/json"
+    },
+    "sequence": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*(?![\\s\\S])",
+      "description": "Publication sequence encoded losslessly, not a commit timestamp."
+    },
+    "requestid": {
+      "$ref": "resources.schema.json#/$defs/RequestID"
+    },
+    "data": {
+      "type": "object"
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "type": {
+          "enum": [
+            "tenant.created.v1",
+            "tenant.updated.v1",
+            "tenant.status_changed.v1"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "resource_type",
+            "key",
+            "etag"
+          ],
+          "properties": {
+            "resource_type": {
+              "const": "tenant",
+              "type": "string"
+            },
+            "key": {
+              "$ref": "resources.schema.json#/$defs/TenantKey"
+            },
+            "etag": {
+              "$ref": "resources.schema.json#/$defs/ETag"
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "enum": [
+            "tenant_domain.created.v1",
+            "tenant_domain.updated.v1",
+            "tenant_domain.status_changed.v1"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "resource_type",
+            "key",
+            "etag"
+          ],
+          "properties": {
+            "resource_type": {
+              "const": "tenant_domain",
+              "type": "string"
+            },
+            "key": {
+              "$ref": "resources.schema.json#/$defs/DomainKey"
+            },
+            "etag": {
+              "$ref": "resources.schema.json#/$defs/ETag"
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "enum": [
+            "organization.created.v1",
+            "organization.updated.v1",
+            "organization.status_changed.v1"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "resource_type",
+            "key",
+            "etag"
+          ],
+          "properties": {
+            "resource_type": {
+              "const": "organization",
+              "type": "string"
+            },
+            "key": {
+              "$ref": "resources.schema.json#/$defs/OrganizationKey"
+            },
+            "etag": {
+              "$ref": "resources.schema.json#/$defs/ETag"
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "enum": [
+            "member.created.v1",
+            "member.updated.v1",
+            "member.status_changed.v1",
+            "member.tenant_role_changed.v1"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "resource_type",
+            "key",
+            "etag"
+          ],
+          "properties": {
+            "resource_type": {
+              "const": "member",
+              "type": "string"
+            },
+            "key": {
+              "$ref": "resources.schema.json#/$defs/MemberKey"
+            },
+            "etag": {
+              "$ref": "resources.schema.json#/$defs/ETag"
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "enum": [
+            "organization_membership.created.v1",
+            "organization_membership.updated.v1",
+            "organization_membership.granted.v1",
+            "organization_membership.role_changed.v1",
+            "organization_membership.status_changed.v1"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "resource_type",
+            "key",
+            "etag"
+          ],
+          "properties": {
+            "resource_type": {
+              "const": "organization_membership",
+              "type": "string"
+            },
+            "key": {
+              "$ref": "resources.schema.json#/$defs/MembershipKey"
+            },
+            "etag": {
+              "$ref": "resources.schema.json#/$defs/ETag"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

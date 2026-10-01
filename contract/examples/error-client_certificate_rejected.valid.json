@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "client_certificate_rejected",
+    "message": "Example error message."
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "invalid_hostname",
+    "message": "Example error message."
+  }
+}
