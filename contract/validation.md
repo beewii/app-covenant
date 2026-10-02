@@ -15,8 +15,8 @@ all 59 indexed examples, local references and JSON Pointers, Markdown links,
 and ASCII documentation. Format checks are enabled. Invalid fixtures must fail
 as indexed; selected normalization and UTF-8 byte-limit examples are also checked.
 
-Static validation does not prove runtime behavior. Use the `0b` runner for
+Static validation does not prove runtime behavior. Use the `provisioning` runner for
 HTTP checks and application fixtures for persistence, timestamps, logs,
 routing and side effects. Cursor examples are illustrative, not usable tokens.
 See [conformance](conformance.md) for scenario requirements and
-[delivery status](evolution.md) for the current verified scope.
+[coverage boundaries](evolution.md) for the runner's scope.

@@ -7,7 +7,7 @@ sharing implementation code.
 
 Module: `github.com/beewii/app-covenant`. Contract: `0.1.0-draft.1`.
 See the [contract](contract/README.md), [scenarios](contract/conformance.md),
-and [delivery status](contract/evolution.md). License: MIT.
+and [coverage boundaries](contract/evolution.md). License: MIT.
 
 ## Build and verify
 
@@ -36,7 +36,7 @@ bin/provisioning-conformance \
   --ca /absolute/path/server-ca.pem \
   --cert /absolute/path/allowed.pem --key /absolute/path/allowed.key \
   --fixtures /absolute/path/fixtures.json \
-  --profile 0b --report report.json
+  --profile provisioning --report report.json
 ```
 
 The base URL includes the route prefix. A valid, supported manifest is required
@@ -77,7 +77,8 @@ block coverage; unreadable or invalid fixture files are configuration errors.
 
 ## Profile and results
 
-Only `0b` is implemented; other profiles are rejected. S-01-S-13 cover discovery,
+`provisioning` is the default and only supported profile; other values are
+rejected. S-01-S-13 cover discovery,
 mTLS, request IDs, rate limits, all five PUTs, normalization, strict bodies,
 limits, conflicts, tenant isolation, bootstrap and concurrent last-owner checks.
 
@@ -91,8 +92,8 @@ payloads, names, emails, URLs, certificates and secrets.
 | 1 | Nonconformance or blocked coverage |
 | 2 | Configuration, transport, timeout, interruption or report-writing error |
 
-Deferred checks never count as passed. GET, ETag and event checks belong to
-later phases. Durable state, routing, email and log observations require
+Deferred checks never count as passed. GET, ETag, event and webhook checks are
+not implemented by this runner. Durable state, routing, email and log observations require
 application fixtures; see [coverage limits](contract/conformance.md).
 
 ## Consumer integration
@@ -104,10 +105,13 @@ For the go-saas fixture, run from that application's directory:
 make test-contract COVENANT_DIR=/absolute/path/app-covenant
 ```
 
-This target requires exit code 0 and keeps `.tmp/contract-report.json`. The
-latest local run passed all 297 applicable assertions; 24 remain explicitly
-deferred. This validates the `0b` profile, not the full draft contract.
+This target requires exit code 0 and keeps `.tmp/contract-report.json`. It
+validates the `provisioning` profile, not the full draft contract. Application
+tests must cover durable state and capabilities outside the runner's scope.
+Application extensions do not implicitly extend the common contract.
 
 For CI, pin an immutable App Covenant commit and use read-only access to the
-private repository. Consumer CI integration awaits repository publication and
-pinning; do not track `main` automatically.
+private repository. To integrate the renamed profile, publish the App Covenant
+commit first, then update the consumer's pinned SHA and documentation to that
+real commit and validate its conformance check. Local paired verification can
+use the sibling checkout before publication. Do not track `main` automatically.

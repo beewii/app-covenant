@@ -34,7 +34,7 @@ including errors, and correlate logs and mutation audit records with it.
 Clients MUST use random identifiers, without personal data. TLS failures have
 no response header. This identifier is not an idempotency key.
 
-Rate limiting MUST apply per authorized URI SAN from phase 0b. Limits are
+Rate limiting MUST apply per authorized URI SAN. Limits are
 deployment settings, not compatibility constants. A process-local budget is
 per replica and may reset on restart; it is not a fleet-wide quota. A rejected
 request has no mutation and returns `429 rate_limited` with `Retry-After` as a
@@ -124,7 +124,7 @@ Omitting `display_name` clears it. An empty normalized display name is omitted
 from the returned member representation. All other fields are required; no
 implicit role or status default is permitted. Member writes only declare the
 tenant account: no identity binding, invitation email, or implicit membership
-is created. D2's explicit `(issuer, subject)` binding remains deferred.
+is created. Explicit `(issuer, subject)` binding is outside this draft.
 
 ## Complete writes and last owner (R-05, R-06)
 
@@ -135,7 +135,7 @@ identical normalized PUT has no state, timestamp, audit, or publication effect.
 A lost response can therefore be retried. Without a precondition, the last
 serialized writer wins; request arrival order is not promised.
 
-From phase 0b, reject a transition that removes the last active tenant owner
+Reject a transition that removes the last active tenant owner
 or the last active organization owner with `409 last_owner`. Tenant owners
 are member records with `tenant_role=owner` and `status=active`. Organization
 owners are membership records with `role=owner` and `status=active`. These are
@@ -166,8 +166,8 @@ HTTP dates rounded to seconds are unsuitable. Treat the token as opaque.
 An unchanged normalized representation MUST retain its ETag. Sign-in, identity
 attachment, or other changes outside the representation MUST NOT change it.
 No-op local console writes must obey this rule too. Two updates can share a
-microsecond timestamp: D3 accepts that collision risk. ETags are not sequence
-numbers and need not increase with commit order. This draft does not promise
+microsecond timestamp: this contract accepts that collision risk. ETags are not
+sequence numbers and need not increase with commit order. This draft does not promise
 perfect conflict detection in a timestamp collision.
 
 An optional `If-Match` on PUT accepts `*` or a comma-separated list of valid
@@ -178,7 +178,7 @@ nonexistent resource or stale condition returns `412 precondition_failed`,
 even if the requested body would be a no-op. Malformed conditions return
 `400 invalid_precondition`. A condition never creates a missing resource.
 
-This weak comparison under `If-Match` is the explicit D3 deviation from
+This weak comparison under `If-Match` is the contract's explicit deviation from
 [RFC 9110 section 13.1.1](https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.1),
 which requires strong comparison. The origin must evaluate it; do not delegate
 it to an intermediary with standard HTTP precondition semantics. Authentication

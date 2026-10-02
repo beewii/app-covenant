@@ -31,7 +31,7 @@ func run(ctx context.Context, args []string, out, diagnostics io.Writer) int {
 	flags.StringVar(&cfg.Cert, "cert", "", "authorized client certificate PEM")
 	flags.StringVar(&cfg.Key, "key", "", "authorized client key PEM")
 	flags.StringVar(&cfg.FixturesFile, "fixtures", "", "fixture JSON file")
-	flags.StringVar(&cfg.Profile, "profile", "0b", "verification profile")
+	flags.StringVar(&cfg.Profile, "profile", "provisioning", "verification profile")
 	flags.StringVar(&reportPath, "report", "report.json", "JSON report destination")
 	flags.DurationVar(&cfg.Timeout, "timeout", 5*time.Minute, "execution timeout")
 	if err := flags.Parse(args); err != nil {

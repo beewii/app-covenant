@@ -1,4 +1,4 @@
-# Compatibility and delivery
+# Compatibility and coverage
 
 ## Versions (R-15)
 
@@ -30,39 +30,42 @@ an existing event's meaning require a new type version; a producer must retain
 the known notifications needed to synchronize existing resource families.
 Do not add emails or full representations to the thin event profile.
 
-## Accepted decisions
+## Accepted technical decisions
 
-| Decision | Preserved outcome |
+| Subject | Preserved outcome |
 | --- | --- |
-| D1 | Console-generated UUIDs; natural domain and compound membership keys |
-| D2 | UUID identifies a member resource; `(issuer, subject)` identifies a principal; email is the current pre-provisioning fallback; explicit binding and one-account-per-principal rules await phase 6 |
-| D3 | Full-state PUT, optional If-Match with the documented weak comparison, ETag derived from microsecond updated_at, last writer wins otherwise |
-| D4 | Suspension now; scheduled deletion and retention-based purge later; unique keys remain reserved |
-| D5 | CloudEvents envelope and Standard Webhooks delivery profile |
-| D6 | Exclusive internal user/URI actor, including reserved URI treatment for CLI and later erased actors |
-| D7 | Explicit sequence and publication horizon, gaps allowed, no commit-order promise |
-| D8 | Transactional publication table outside tenant RLS, protected against forged cross-tenant writes |
+| Resource keys | Console-generated UUIDs; natural domain and compound membership keys |
+| Member and principal identity | UUID identifies a member resource; `(issuer, subject)` identifies a principal; email is the pre-provisioning fallback; explicit binding and one-account-per-principal rules are outside this draft |
+| Replacement and concurrency | Full-state PUT, optional If-Match with the documented weak comparison, ETag derived from microsecond updated_at, last writer wins otherwise |
+| Resource lifecycle | Suspension retains unique keys; scheduled deletion and retention-based purge require an extension |
+| Event delivery | CloudEvents envelope and Standard Webhooks delivery profile |
+| Audit actors | Exclusive internal user/URI actor; reserved URI treatment for CLI and, in a lifecycle extension, erased actors |
+| Publication ordering | Explicit sequence and publication horizon, gaps allowed, no commit-order promise |
+| Publication isolation | Transactional publication table outside tenant RLS, protected against forged cross-tenant writes |
 
-## Delivery boundaries
+## Coverage boundaries
 
-| Phase | Required outcome | Status in this delivery |
+The contract specifies more than the runner verifies. A successful
+`provisioning` report covers only its applicable assertions. Deferred and
+blocked checks never count as passed, and one application's results do not
+certify other consumers.
+
+| Capability | Contract scope | Runner coverage and application responsibility |
 | --- | --- | --- |
-| 0a, documentation | This specification, schemas, examples, and scenario/matrix definitions | Delivered as a draft |
-| 0a, harness | Executable black-box runner, faulty-target checks, packaging/version pinning and CI consumption choice | Standalone runner and CI delivered locally; consumer CI pin awaits private repository publication |
-| 0b | Five PUTs conform; real mTLS tests; minimal manifest; request IDs; rate limiting; concurrent last-owner protection | go-saas local profile passes: 297 passed, 0 failed/blocked, 24 deferred; exit 0 |
-| 1 | Transactional audit/publication; effective-write events; rollback and reversed-commit guarantees | Target documented here |
-| 2 | Unit GETs, ETags, lists, cursor capture, replay, retention/410, conditional PUT | Target documented here |
-| 3 | Signed delivery, autonomous console recovery, worker/secret lifecycle and subscription design | Wire protocol only here |
-| 4 | Full manifest catalogue and business resource extension conventions | Out of scope |
-| 5 | Adoption, resource ownership, simultaneous local-console and provisioning writes | Concurrency scenario explicitly deferred |
-| 6 | Explicit identity, account/principal uniqueness and provider logout | Out of scope |
-| 7 | Deletion, purge and retained audit actors | Out of scope |
+| Contract artifacts | OpenAPI, schemas, examples and scenario definitions | `make validate` checks static consistency; it does not prove runtime behavior |
+| Discovery, mTLS, request IDs and rate limiting | Required | Runner checks HTTP/TLS behavior; application tests verify log correlation and rejected writes without mutation |
+| Five resource PUTs, normalization, strict bodies, conflicts and last-owner protection | Required | Runner exercises S-01-S-13, including concurrent owner transitions; application tests verify durable state and side effects |
+| Unit GET, ETags, lists, cursor capture, replay, retention and conditional PUT | Required | Deferred by the runner; application tests must cover reads, concurrency and reconstruction |
+| Transactional audit/publication and effective-write events | Required | Deferred by the runner; application fixtures must test rollback, isolation, reversed commit order and publication progress |
+| Signed webhooks and autonomous consumer recovery | Delivery wire protocol specified | Deferred by the runner; applications own delivery/recovery tests and subscription, worker and secret lifecycle design |
+| Simultaneous local-console and provisioning writes | Scenario S-27 specifies shared invariants when coexistence is supported | Deferred by the runner; applications define ownership and test concurrent writers |
+| Full discovery catalogue, business resources, adoption, explicit identities, provider logout, deletion and purge | Application extensions outside this draft | No runner certification; each application documents and tests its extensions |
 
-The go-saas local run on 2026-10-01 passes all applicable `0b` assertions,
-including request IDs, strict bodies, rate limiting and concurrent last-owner
-protection. Application tests also check durable values, timestamps and
-rejected writes. The consumer target now requires harness exit code 0.
+The runner's own controlled-server and fault-injection tests exercise discovery
+gating, transport failures and the implemented provisioning checks. They do not
+establish coverage for deferred read, event or recovery scenarios.
 
-GET, ETag, publication and later-phase behavior remain outside this result.
-Each Beewii application must verify its own implementation against the draft.
-Phase 0a consumer CI closure still requires publication and an immutable pin.
+Each Beewii application must verify its implementation against the draft and
+keep extension coverage separate. CI consumers pin an immutable App Covenant
+commit. Publish runner interface changes before updating the consumer pin and
+validate the paired conformance check; sibling checkouts support local testing.

@@ -86,7 +86,7 @@ func readJSON(path string, target any) error {
 
 func Run(ctx context.Context, cfg Config) Report {
 	profile := cfg.Profile
-	if profile != "0b" {
+	if profile != "provisioning" {
 		profile = "unsupported"
 	}
 	r := &runner{cfg: cfg, report: Report{ContractVersion: Version, Profile: profile}}
@@ -119,7 +119,7 @@ func Run(ctx context.Context, cfg Config) Report {
 }
 
 func (r *runner) configure() error {
-	if r.cfg.Profile != "0b" {
+	if r.cfg.Profile != "provisioning" {
 		return errors.New("unsupported profile")
 	}
 	u, err := url.Parse(r.cfg.BaseURL)
@@ -232,12 +232,12 @@ func (r *runner) blockRemaining(reason string) {
 }
 func (r *runner) deferred() {
 	for _, s := range []string{"S-06", "S-09", "S-10", "S-11", "S-12", "S-13"} {
-		r.add(s, "readback-and-side-effects", "GET/state, public routing, email, audit and event observations", "requires later profile or application fixture", "deferred")
+		r.add(s, "readback-and-side-effects", "GET/state, public routing, email, audit and event observations", "not covered by this runner; application fixture required", "deferred")
 	}
 	r.add("S-04", "log-correlation", "selected ID in logs without rejected input", "application log fixture required", "deferred")
 	r.add("S-05", "rejected-write-state", "no mutation after rejection", "GET/state observation deferred", "deferred")
 	for i := 14; i <= 29; i++ {
-		r.add(fmt.Sprintf("S-%02d", i), "later-profile", "later phase assertions", "outside runtime profile 0b", "deferred")
+		r.add(fmt.Sprintf("S-%02d", i), "uncovered-capability", "read, event, recovery or fixture-based checks", "not covered by the provisioning runner", "deferred")
 	}
 }
 func (r *runner) ids(ctx context.Context) {

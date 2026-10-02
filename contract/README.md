@@ -2,11 +2,12 @@
 
 Status: shared draft `0.1.0-draft.1` for Beewii applications. This directory
 defines the target API independently of each application's implementation.
-Verify compatibility per profile; passing `0b` does not certify later phases.
-See [delivery status](evolution.md) for the current local verification result.
+Verify compatibility per profile; passing `provisioning` does not certify the
+full contract. See [coverage boundaries](evolution.md) for the runner's scope
+and application testing responsibilities.
 
 This contract directory is self-contained within App Covenant.
-Its normative files do not depend on Go packages or the surrounding audit.
+Its normative files do not depend on Go packages or application implementations.
 
 | File | Purpose |
 | --- | --- |
@@ -15,9 +16,9 @@ Its normative files do not depend on Go packages or the surrounding audit.
 | [schemas/events.schema.json](schemas/events.schema.json) | Closed CloudEvents profile for the five resource families |
 | [protocol.md](protocol.md) | Normative transport, normalization, concurrency, and errors |
 | [synchronization.md](synchronization.md) | Normative lists, publication, recovery, and webhook protocol |
-| [evolution.md](evolution.md) | Compatibility, accepted decisions, and delivery boundaries |
+| [evolution.md](evolution.md) | Compatibility, accepted decisions, and coverage boundaries |
 | [examples/index.json](examples/index.json) | Fixture expectations and schema pointers |
-| [conformance.md](conformance.md) | Requirements, audit baseline and conformance scenarios |
+| [conformance.md](conformance.md) | Requirements, conformance scenarios and runner coverage |
 | [validation.md](validation.md) | Static validation procedure and its limits |
 
 MUST, MUST NOT, SHOULD, and MAY express requirements. OpenAPI defines the wire
@@ -34,8 +35,3 @@ Authoritative format references:
 - [RFC 9110, If-Match](https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.1).
 - [CloudEvents 1.0.2](https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md), using wire `specversion: "1.0"`.
 - [Standard Webhooks 1.0.0](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md), consulted on 2026-10-01.
-
-The original go-saas `docs/audit/` remains preserved historical evidence in
-that application repository. Finding IDs in
-the conformance matrix refer to that audit; their meaning is reproduced here
-so extraction does not require copying it.

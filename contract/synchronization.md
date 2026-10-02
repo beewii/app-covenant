@@ -71,17 +71,17 @@ An identical normalized PUT creates none. Local-console operations preserve
 distinct facts: changing membership role and status emits two events with
 distinct IDs and sequence values, referring to the same resulting ETag. Local
 no-ops create none. Do not collapse several facts merely because they share a
-resource, request ID, or ETag. Phase 5 tests simultaneous local/provisioning
-writers; the event vocabulary is prepared now.
+resource, request ID, or ETag. Scenario S-27 specifies concurrency checks for
+applications that support simultaneous local and provisioning writers.
 
 Resource change, audit fact, and publication record MUST commit atomically;
 rollback exposes none. Internal audit retains the authenticated URI SAN or
-local actor separately from the event payload. D6 retains its exclusive actor
-rule, including a reserved non-certificate URI for CLI actions. D8 retains a
-publication table outside tenant RLS, populated in the same transaction. Its
-write boundary must prevent cross-tenant forged facts from the public role;
-the audit's proposed restricted trigger is an implementation approach, not a
-new public endpoint.
+local actor separately from the event payload. The actor must be exclusively
+an internal user or URI, including a reserved non-certificate URI for CLI
+actions. The publication table remains outside tenant RLS and is populated in
+the same transaction. Its write boundary must prevent cross-tenant forged facts
+from the public role. A restricted trigger is one implementation approach;
+this requirement adds no public endpoint.
 
 Publish in sequence order only when every lower allocated sequence has
 committed or been abandoned. A committed higher sequence waits behind an
@@ -158,7 +158,8 @@ replace required known events for these five families in a compatible version.
 
 ## Webhook delivery profile (R-14)
 
-This describes the future phase 3 wire protocol, not subscription endpoints.
+This specifies the delivery wire protocol. Subscription endpoints are outside
+this draft.
 Use HTTPS POST with a single structured CloudEvent and
 `Content-Type: application/cloudevents+json`. Verify the receiver's TLS
 certificate; do not follow redirects. Bound connection time and response size.
@@ -182,4 +183,4 @@ The console MUST poll the feed on startup, reconnection, and periodically
 without waiting for a webhook. After an hour offline it resumes its durable
 feed cursor or rebuilds on 410. Webhooks do not advance that cursor and are
 not required for correctness. Retry schedules, subscription CRUD, storage of
-secrets, and delivery metrics belong to the phase 3 implementation.
+secrets, and delivery metrics are application implementation responsibilities.

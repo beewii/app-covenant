@@ -30,7 +30,7 @@ func testRunner(t *testing.T, h http.HandlerFunc) (*runner, *httptest.Server) {
 	t.Helper()
 	server := httptest.NewTLSServer(h)
 	t.Cleanup(server.Close)
-	r := &runner{cfg: Config{BaseURL: server.URL + "/v1", Profile: "0b"}, client: server.Client(), report: Report{ContractVersion: Version, Profile: "0b"}}
+	r := &runner{cfg: Config{BaseURL: server.URL + "/v1", Profile: "provisioning"}, client: server.Client(), report: Report{ContractVersion: Version, Profile: "provisioning"}}
 	r.client.Timeout = time.Second
 	r.client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	return r, server
@@ -322,9 +322,16 @@ func TestRealTLSCertificateVariants(t *testing.T) {
 	}
 }
 func TestUnsupportedProfile(t *testing.T) {
-	report := Run(context.Background(), Config{Profile: "2"})
-	if report.ExitCode != 2 || report.Writes != 0 {
+	report := Run(context.Background(), Config{Profile: "secret@example.test"})
+	if report.ExitCode != 2 || report.Writes != 0 || report.Profile != "unsupported" {
 		t.Fatal("unsupported profile accepted")
+	}
+	data, err := json.Marshal(report)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(data), "secret@example.test") {
+		t.Fatal("unsupported profile leaked")
 	}
 }
 
@@ -375,7 +382,7 @@ func TestRunGatesWritesAndReportsTransportFailure(t *testing.T) {
 			if mode == "canceled" {
 				cancel()
 			}
-			report := Run(ctx, Config{BaseURL: s.URL + "/v2", CA: ca, Cert: pair.Cert, Key: pair.Key, ContractDir: "../../contract", FixturesFile: fixture, Profile: "0b", Timeout: 20 * time.Millisecond})
+			report := Run(ctx, Config{BaseURL: s.URL + "/v2", CA: ca, Cert: pair.Cert, Key: pair.Key, ContractDir: "../../contract", FixturesFile: fixture, Profile: "provisioning", Timeout: 20 * time.Millisecond})
 			want := 1
 			if mode == "timeout" || mode == "canceled" {
 				want = 2
