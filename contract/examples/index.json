@@ -245,6 +245,102 @@
       }
     },
     {
+      "file": "team-request.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/TeamRequest",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "team-representation.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/TeamRepresentation",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "team-request.invalid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/TeamRequest",
+      "schema_valid": false,
+      "contract_valid": false,
+      "reason": "Unknown property; HTTP 400 invalid_json."
+    },
+    {
+      "file": "team-page.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/TeamPage",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "team-event.valid.json",
+      "schema": "../schemas/events.schema.json",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "team-event.invalid.json",
+      "schema": "../schemas/events.schema.json",
+      "schema_valid": false,
+      "contract_valid": false,
+      "reason": "Event data must contain only resource_type, key and etag."
+    },
+    {
+      "file": "team-normalization.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/TeamRequest",
+      "schema_valid": true,
+      "contract_valid": true,
+      "expected_representation": {
+        "slug": "platform",
+        "name": "Platform team",
+        "status": "active"
+      }
+    },
+    {
+      "file": "team-membership-request.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/TeamMembershipRequest",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "team-membership-representation.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/TeamMembershipRepresentation",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "team-membership-request.invalid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/TeamMembershipRequest",
+      "schema_valid": false,
+      "contract_valid": false,
+      "reason": "Team memberships carry no role; unknown property, HTTP 400 invalid_json."
+    },
+    {
+      "file": "team-membership-page.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/TeamMembershipPage",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "team-membership-event.valid.json",
+      "schema": "../schemas/events.schema.json",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "team-membership-event.invalid.json",
+      "schema": "../schemas/events.schema.json",
+      "schema_valid": false,
+      "contract_valid": false,
+      "reason": "Event data must contain only resource_type, key and etag."
+    },
+    {
+      "file": "team-membership-normalization.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/TeamMembershipRequest",
+      "schema_valid": true,
+      "contract_valid": true,
+      "expected_representation": {
+        "status": "suspended"
+      }
+    },
+    {
       "file": "manifest.valid.json",
       "schema": "../schemas/resources.schema.json#/$defs/Manifest",
       "schema_valid": true,

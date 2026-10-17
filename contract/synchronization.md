@@ -4,8 +4,13 @@
 
 Each collection path is its unit path without the final key segment. Memberships
 are listed within one organization at
-`/tenants/{tenantID}/organizations/{organizationID}/members`. There is no
-instance-wide membership or domain collection in this draft.
+`/tenants/{tenantID}/organizations/{organizationID}/members`. Teams are listed
+within one organization at
+`/tenants/{tenantID}/organizations/{organizationID}/teams`, and team memberships
+within one team at
+`/tenants/{tenantID}/organizations/{organizationID}/teams/{teamID}/members`.
+There is no instance-wide or tenant-wide membership, team, team membership, or
+domain collection in this draft.
 
 `limit` is an integer from 1 to 1000, default 100. Zero, negative, noninteger,
 or above-maximum values are `400 invalid_parameter`, not silently clamped.
@@ -17,7 +22,8 @@ traversal. No total count or event cursor appears on a resource list.
 Sort ascending by immutable canonical key: tenant UUID, hostname within a
 tenant, organization UUID within a tenant, member UUID within a tenant, and
 the organization/member pair for memberships (organization is fixed by the
-path). Compare canonical ASCII strings bytewise, not using locale collation.
+path), team UUID within an organization, and member UUID within a team for
+team memberships. Compare canonical ASCII strings bytewise, not using locale collation.
 Names, slugs, emails, status, and ETags never participate in ordering.
 
 Continuation means strictly after the last returned key. Cursors MUST be
@@ -61,9 +67,11 @@ closed profile. References are still identifiers and must be access-controlled.
 | `organization` | `organization.created.v1`, `organization.updated.v1` | `organization.status_changed.v1` |
 | `member` | `member.created.v1`, `member.updated.v1` | `member.status_changed.v1`, `member.tenant_role_changed.v1` |
 | `organization_membership` | `organization_membership.created.v1`, `organization_membership.updated.v1` | `organization_membership.granted.v1`, `organization_membership.role_changed.v1`, `organization_membership.status_changed.v1` |
+| `team` | `team.created.v1`, `team.updated.v1` | `team.status_changed.v1` |
+| `team_membership` | `team_membership.created.v1`, `team_membership.updated.v1` | `team_membership.granted.v1`, `team_membership.status_changed.v1` |
 
 Local creation uses the corresponding `created.v1` type except membership
-grants, which use `granted.v1`. The public `member` vocabulary maps existing
+and team membership grants, which use `granted.v1`. The public `member` vocabulary maps existing
 internal `account.*` facts without exposing a storage table name.
 
 Each effective PUT creates exactly one event, even if several fields change.
@@ -110,7 +118,7 @@ the input position. Poll again from `next_cursor`.
 
 Event cursors are instance/feed-bound and independent of page size; consumers
 may change `limit` between polls. No tenant or type filters are offered, so a
-single cursor covers all five families and tenants. Tokens must distinguish
+single cursor covers all seven families and tenants. Tokens must distinguish
 invalid input (400) from an expired recognized position (410). Purging must
 retain sufficient low-watermark information to detect lost history even if
 the publication table becomes empty. A cursor must never be silently reset to
@@ -128,12 +136,13 @@ required resource re-reads have failed.
 1. Verify the manifest and capture C0 from `/events/cursor` BEFORE the first
    resource list. Store it with a new reconstruction generation.
 2. Enumerate all tenants, then each tenant's domains, organizations, and
-   members, then every organization's memberships. Include suspended rows.
+   members, then every organization's memberships and teams, then every team's
+   memberships. Include suspended rows.
    Store entries by immutable key with the returned representation and ETag.
 3. Consume `/events` starting from C0. For each referenced key, GET the current
    resource; the event body is an invalidation notice, never a past state to
-   apply. A newly discovered tenant or organization also triggers enumeration
-   of its child collections. Their concurrent changes are still covered by C0.
+   apply. A newly discovered tenant, organization, or team also triggers
+   enumeration of its child collections. Their concurrent changes are still covered by C0.
 4. Apply those reads durably and then checkpoint `next_cursor`. Serialize
    reads/applies per key, or reject outdated in-flight completions, so a slow
    earlier read cannot overwrite a later one. Do not order ETags numerically.
@@ -154,7 +163,7 @@ delete, so an authenticated GET of a committed event reference returning 404
 is an inconsistency, not a tombstone: retry, report, and resynchronize without
 silently advancing past unresolved work. Unknown extension event types must
 be reported and checkpointed without an infinite retry loop; they cannot
-replace required known events for these five families in a compatible version.
+replace required known events for these seven families in a compatible version.
 
 ## Webhook delivery profile (R-14)
 

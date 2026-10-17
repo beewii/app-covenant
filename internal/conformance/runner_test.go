@@ -42,13 +42,13 @@ func reply(w http.ResponseWriter, status int, body string) {
 	_, _ = io.WriteString(w, body)
 }
 
-const manifest = `{"name":"Controlled target","version":"test","contract_version":"0.1.0-draft.1"}`
+const manifest = `{"name":"Controlled target","version":"test","contract_version":"0.1.0-draft.2"}`
 
 func TestDiscoveryBlocksEveryWrite(t *testing.T) {
 	for _, tc := range []struct {
 		name, body string
 		status     int
-	}{{"missing", "{}", 404}, {"malformed", "{", 200}, {"unknown", `{"name":"x","version":"x","contract_version":"future"}`, 200}, {"blank", `{"name":"","version":"x","contract_version":"0.1.0-draft.1"}`, 200}, {"trailing", manifest + "{}", 200}, {"redirect", "{}", 302}} {
+	}{{"missing", "{}", 404}, {"malformed", "{", 200}, {"unknown", `{"name":"x","version":"x","contract_version":"future"}`, 200}, {"blank", `{"name":"","version":"x","contract_version":"0.1.0-draft.2"}`, 200}, {"trailing", manifest + "{}", 200}, {"redirect", "{}", 302}} {
 		t.Run(tc.name, func(t *testing.T) {
 			var writes atomic.Int32
 			r, _ := testRunner(t, func(w http.ResponseWriter, req *http.Request) {
@@ -450,5 +450,35 @@ func TestMissingParentFixturesDoNotAlsoConflictWithExistingKeys(t *testing.T) {
 	}
 	if checked != 3 {
 		t.Fatal("missing parent fixture family")
+	}
+}
+
+func TestPlanCoversTeamFamilies(t *testing.T) {
+	counts := map[string]int{}
+	for _, step := range buildPlan("reserved.example.test") {
+		i := strings.Index(step.path, "/teams/")
+		if i < 0 {
+			continue
+		}
+		family := "team"
+		if strings.Contains(step.path[i:], "/members/") {
+			family = "team_membership"
+		}
+		counts[family+":"+step.scenario+":"+step.code]++
+	}
+	for key, minimum := range map[string]int{
+		"team:S-06:": 4, "team_membership:S-06:": 4, "team:S-07:": 1, "team_membership:S-07:": 1, "team:S-11:": 2, "team_membership:S-11:": 2,
+		"team:S-08:invalid_representation": 2, "team_membership:S-08:invalid_json": 1,
+		"team:S-09:conflict": 4, "team:S-10:parent_not_found": 2,
+		"team_membership:S-10:parent_not_found": 4, "team_membership:S-10:": 1,
+	} {
+		if counts[key] < minimum {
+			t.Errorf("%s: got %d steps, want at least %d", key, counts[key], minimum)
+		}
+	}
+	for key := range counts {
+		if strings.HasSuffix(key, ":last_owner") {
+			t.Errorf("teams have no owner rule: %s", key)
+		}
 	}
 }

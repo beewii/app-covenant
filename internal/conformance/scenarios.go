@@ -49,16 +49,20 @@ func buildPlan(reserved string) []step {
 	host := token() + ".example.test"
 	domain := t1 + "/domains/" + host
 	membership := org + "/members/" + mid
+	tid := uuid()
+	team := org + "/teams/" + tid
+	teamMembership := team + "/members/" + mid
 	tenantBody := object(map[string]string{"slug": "t-" + token(), "name": "Fixture", "status": "active"})
 	orgBody := `{"slug":"workspace","name":"Fixture","status":"active"}`
 	memberBody := `{"email":"fixture@example.test","display_name":"Fixture","tenant_role":"member","status":"active"}`
-	bodies := []string{tenantBody, `{"status":"active"}`, orgBody, memberBody, `{"role":"member","status":"active"}`}
-	paths := []string{t1, domain, org, member, membership}
+	teamBody := `{"slug":"platform","name":"Fixture","status":"active"}`
+	bodies := []string{tenantBody, `{"status":"active"}`, orgBody, memberBody, `{"role":"member","status":"active"}`, teamBody, `{"status":"active"}`}
+	paths := []string{t1, domain, org, member, membership, team, teamMembership}
 	for i, path := range paths {
 		put("S-06", fmt.Sprintf("create-%d", i), path, bodies[i])
 		update := changed(bodies[i], "status", "suspended")
 		switch i {
-		case 0, 2:
+		case 0, 2, 5:
 			update = changed(changed(update, "name", "Changed"), "slug", "changed-"+token())
 		case 3:
 			update = changed(changed(changed(update, "email", "changed@example.test"), "display_name", "Changed"), "tenant_role", "owner")
@@ -70,6 +74,9 @@ func buildPlan(reserved string) []step {
 		put("S-06", fmt.Sprintf("reactivate-%d", i), path, bodies[i])
 	}
 	put("S-06", "clear-display-name", member, omitted(memberBody, "display_name"))
+	secondTeam := org + "/teams/" + uuid()
+	put("S-06", "second-team", secondTeam, changed(teamBody, "slug", "second-"+token()))
+	put("S-06", "member-in-second-team", secondTeam+"/members/"+mid, bodies[6])
 	// Valid normalized no-ops must converge to the same wire representation.
 	for i, path := range paths {
 		var fields map[string]string
@@ -137,7 +144,7 @@ func buildPlan(reserved string) []step {
 	for _, field := range []struct {
 		path, body, key string
 		limit           int
-	}{{t1, tenantBody, "name", 200}, {org, orgBody, "name", 200}, {member, memberBody, "display_name", 200}, {member, memberBody, "email", 320}, {t1, tenantBody, "slug", 63}, {org, orgBody, "slug", 63}} {
+	}{{t1, tenantBody, "name", 200}, {org, orgBody, "name", 200}, {team, teamBody, "name", 200}, {member, memberBody, "display_name", 200}, {member, memberBody, "email", 320}, {t1, tenantBody, "slug", 63}, {org, orgBody, "slug", 63}, {team, teamBody, "slug", 63}} {
 		for _, n := range []int{field.limit, field.limit + 1} {
 			value := strings.Repeat("a", n)
 			if field.key == "email" {
@@ -197,10 +204,16 @@ func buildPlan(reserved string) []step {
 		add("S-09", "member-email-conflict", t1+"/members/"+uuid(), memberBody, 409, "conflict", "")
 		add("S-09", "foreign-organization-uuid", t2+"/organizations/"+oid, orgBody, 409, "conflict", "")
 		add("S-09", "foreign-member-uuid", t2+"/members/"+mid, memberBody, 409, "conflict", "")
+		add("S-09", "team-slug-conflict", org+"/teams/"+uuid(), teamBody, 409, "conflict", "")
 	}
 	foreignOrg, foreignMember := uuid(), uuid()
 	put("S-09", "same-org-slug-other-tenant", t2+"/organizations/"+foreignOrg, orgBody)
 	put("S-09", "same-email-other-tenant", t2+"/members/"+foreignMember, memberBody)
+	org2 := t1 + "/organizations/" + uuid()
+	put("S-09", "second-organization", org2, changed(orgBody, "slug", "other-"+token()))
+	put("S-09", "same-team-slug-other-organization", org2+"/teams/"+uuid(), teamBody)
+	add("S-09", "team-uuid-other-organization", org2+"/teams/"+tid, teamBody, 409, "conflict", "")
+	add("S-09", "foreign-team-uuid", t2+"/organizations/"+foreignOrg+"/teams/"+tid, teamBody, 409, "conflict", "")
 	for _, path := range []string{t1 + "/organizations/" + foreignOrg + "/members/" + mid, org + "/members/" + foreignMember, org + "/members/" + uuid(), t1 + "/organizations/" + uuid() + "/members/" + mid} {
 		add("S-10", "foreign-or-missing-membership-parent", path, bodies[4], 404, "parent_not_found", "")
 	}
@@ -213,6 +226,18 @@ func buildPlan(reserved string) []step {
 		path := "/tenants/" + uuid() + "/" + family + "/" + key
 		add("S-10", "missing-tenant-parent-"+family, path, bodies[i+1], 404, "parent_not_found", "")
 	}
+	for _, path := range []string{"/tenants/" + uuid() + "/organizations/" + uuid() + "/teams/" + uuid(), t1 + "/organizations/" + uuid() + "/teams/" + uuid()} {
+		add("S-10", "missing-team-parent", path, teamBody, 404, "parent_not_found", "")
+	}
+	outsider := t1 + "/members/" + uuid()
+	put("S-10", "member-without-organization-membership", outsider, changed(memberBody, "email", "outsider@example.test"))
+	// A team membership needs both its team in this organization and the member's organization membership.
+	for _, path := range []string{org + "/teams/" + uuid() + "/members/" + mid, org2 + "/teams/" + tid + "/members/" + mid, team + "/members/" + outsider[strings.LastIndex(outsider, "/")+1:], team + "/members/" + uuid()} {
+		add("S-10", "missing-team-membership-parent", path, bodies[6], 404, "parent_not_found", "")
+	}
+	put("S-10", "suspend-parent-membership", membership, changed(bodies[4], "status", "suspended"))
+	put("S-10", "suspended-parent-membership-allowed", teamMembership, bodies[6])
+	add("S-10", "invalid-team-key", org+"/teams/"+strings.ToUpper(uuid()), teamBody, 400, "invalid_representation", "")
 	for _, id := range []string{"invalid", strings.ToUpper("abcdefab-1234-1234-1234-abcdefabcdef"), "%20" + uuid()} {
 		add("S-10", "invalid-key", "/tenants/"+id, tenantBody, 400, "invalid_representation", "")
 	}

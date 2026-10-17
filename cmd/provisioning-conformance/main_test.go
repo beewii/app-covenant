@@ -110,7 +110,7 @@ func TestProvisioningProfileDefaultAndExplicit(t *testing.T) {
 			if err := json.Unmarshal(data, &report); err != nil {
 				t.Fatal(err)
 			}
-			if report.Version != "0.1.0-draft.1" || report.Profile != "provisioning" || report.Exit != 1 || report.Writes != 0 {
+			if report.Version != "0.1.0-draft.2" || report.Profile != "provisioning" || report.Exit != 1 || report.Writes != 0 {
 				t.Fatalf("invalid report: %+v", report)
 			}
 			if !strings.Contains(out.String(), "profile provisioning:") || diagnostics.Len() != 0 {

@@ -12,7 +12,7 @@ release or a route. The configured endpoint is trusted configuration.
 release, not necessarily SemVer), and `contract_version` (the contract release).
 All three are nonempty strings. The console MUST read and validate the
 manifest before any write and after an instance upgrade or reconnection. This
-draft requires exact support for `0.1.0-draft.1`. Missing, malformed, unknown,
+draft requires exact support for `0.1.0-draft.2`. Missing, malformed, unknown,
 or unsupported contract versions stop writes and report incompatibility; a
 legacy instance without a manifest is not conformant. The minimal manifest
 does not advertise resources, custom roles, identity providers, or ownership.
@@ -49,18 +49,23 @@ positive integer number of seconds. Clients back off with jitter.
 | Organization | `/tenants/{tenantID}/organizations/{organizationID}` | `tenant_id`, `organization_id` | `slug`, `name`, `status` |
 | Member | `/tenants/{tenantID}/members/{memberID}` | `tenant_id`, `member_id` | `email`, optional `display_name`, `tenant_role`, `status` |
 | Membership | `/tenants/{tenantID}/organizations/{organizationID}/members/{memberID}` | `tenant_id`, `organization_id`, `member_id` | `role`, `status` |
+| Team | `/tenants/{tenantID}/organizations/{organizationID}/teams/{teamID}` | `tenant_id`, `organization_id`, `team_id` | `slug`, `name`, `status` |
+| Team membership | `/tenants/{tenantID}/organizations/{organizationID}/teams/{teamID}/members/{memberID}` | `tenant_id`, `organization_id`, `team_id`, `member_id` | `status` |
 
 The console generates canonical lowercase UUIDs for tenants, organizations,
-and members. UUID syntax is `8-4-4-4-12` hexadecimal characters; no UUID version
+members, and teams. UUID syntax is `8-4-4-4-12` hexadecimal characters; no UUID version
 or variant restriction is imposed. Uppercase, braces, and surrounding whitespace
-are rejected. A membership has no separate UUID. Domains use a normalized
+are rejected. Memberships and team memberships have no separate UUID. Domains use a normalized
 hostname, never a UUID.
 
 Tenant slugs and hostnames are instance-unique. Organization slugs and member
-emails are unique within a tenant. Organization and member UUIDs cannot be
-reassigned across tenants. A foreign resource collision returns generic
+emails are unique within a tenant. Team slugs are unique within an
+organization; other organizations may reuse them. Organization and member UUIDs
+cannot be reassigned across tenants; team UUIDs cannot be reassigned across
+tenants or organizations. A foreign resource collision returns generic
 `409 conflict`, without disclosing its owning tenant. Missing or foreign
-parents for a membership return `404 parent_not_found`. GET of a missing or
+parents for a membership, team, or team membership return
+`404 parent_not_found`. GET of a missing or
 foreign unit returns `404 not_found`. Child lists require an existing parent;
 an existing parent with no children returns an empty page.
 
@@ -75,6 +80,26 @@ an active tenant resolves that tenant. Never derive tenancy from a hostname
 pattern or tenant slug. The shared application hostname is reserved. Public
 host-routing cache propagation is operational behavior, separate from these
 control-plane reads. Lookup by slug or `(issuer, subject)` is a later extension.
+
+## Teams (R-03)
+
+A team groups members of one organization. Teams are flat: a team has no
+parent team, and a member may belong to several teams of the organization. The
+parents of a team membership are its team, which MUST belong to the path's
+organization, and the organization membership with the same `member_id` in
+that organization. Either parent missing or foreign returns
+`404 parent_not_found`; a member without that organization membership is a
+missing parent even when the tenant member exists. The parent organization
+membership may have any status.
+
+Team memberships carry no role. The common draft defines no team owner,
+team-scoped role, or last-owner rule for teams, so no team transition returns
+`409 last_owner`. Who may manage a team in a local console is application
+policy; applications may attach their own team settings as extensions outside
+this draft. Removal from a team is declared with `status=suspended`. Suspending
+a team, an organization membership, or a member leaves team membership
+statuses unchanged, consistent with the rule above. Effective access through
+a team is application behavior and requires every relevant level to be active.
 
 ## Strict bodies and normalization (R-04)
 
