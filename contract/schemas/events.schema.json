@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Provisioning CloudEvents 1.0 profile, draft 0.1.0-draft.1",
+  "title": "Provisioning CloudEvents 1.0 profile, draft 0.1.0-draft.2",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -207,6 +207,71 @@
             },
             "key": {
               "$ref": "resources.schema.json#/$defs/MembershipKey"
+            },
+            "etag": {
+              "$ref": "resources.schema.json#/$defs/ETag"
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "enum": [
+            "team.created.v1",
+            "team.updated.v1",
+            "team.status_changed.v1"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "resource_type",
+            "key",
+            "etag"
+          ],
+          "properties": {
+            "resource_type": {
+              "const": "team",
+              "type": "string"
+            },
+            "key": {
+              "$ref": "resources.schema.json#/$defs/TeamKey"
+            },
+            "etag": {
+              "$ref": "resources.schema.json#/$defs/ETag"
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "enum": [
+            "team_membership.created.v1",
+            "team_membership.updated.v1",
+            "team_membership.granted.v1",
+            "team_membership.status_changed.v1"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "resource_type",
+            "key",
+            "etag"
+          ],
+          "properties": {
+            "resource_type": {
+              "const": "team_membership",
+              "type": "string"
+            },
+            "key": {
+              "$ref": "resources.schema.json#/$defs/TeamMembershipKey"
             },
             "etag": {
               "$ref": "resources.schema.json#/$defs/ETag"

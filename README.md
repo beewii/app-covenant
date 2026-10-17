@@ -5,7 +5,7 @@ organization. It provides the normative contract and an independent HTTP
 conformance runner, so applications can verify the same interface without
 sharing implementation code.
 
-Module: `github.com/beewii/app-covenant`. Contract: `0.1.0-draft.1`.
+Module: `github.com/beewii/app-covenant`. Contract: `0.1.0-draft.2`.
 See the [contract](contract/README.md), [scenarios](contract/conformance.md),
 and [coverage boundaries](contract/evolution.md). License: MIT.
 
@@ -17,7 +17,7 @@ needed to build or test it.
 
 ```sh
 make verify    # Contract validation, formatting, vet, race tests, build
-make validate  # OpenAPI, JSON Schemas, 59 examples and local references
+make validate  # OpenAPI, JSON Schemas, 73 examples and local references
 make test      # Controlled servers and fault injection
 make build     # bin/provisioning-conformance
 ```
@@ -79,8 +79,9 @@ block coverage; unreadable or invalid fixture files are configuration errors.
 
 `provisioning` is the default and only supported profile; other values are
 rejected. S-01-S-13 cover discovery,
-mTLS, request IDs, rate limits, all five PUTs, normalization, strict bodies,
-limits, conflicts, tenant isolation, bootstrap and concurrent last-owner checks.
+mTLS, request IDs, rate limits, all seven PUTs (including teams and team
+memberships), normalization, strict bodies, limits, conflicts, tenant isolation,
+team parents, bootstrap and concurrent last-owner checks.
 
 Reports include version, profile, scenario, expected/observed outcome, write
 attempts and `passed`, `failed`, `blocked`, `deferred` states. Diagnostics exclude

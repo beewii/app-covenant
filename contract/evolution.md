@@ -3,7 +3,7 @@
 ## Versions (R-15)
 
 `openapi: 3.1.1` identifies the specification format. `info.version` and the
-manifest's `contract_version` identify this contract: `0.1.0-draft.1`.
+manifest's `contract_version` identify this contract: `0.1.0-draft.2`.
 The manifest's `version` identifies the application. The base URL prefix has
 no version-negotiation meaning. Event type suffix `.v1` versions a payload
 meaning, independently of all of these.
@@ -30,11 +30,19 @@ an existing event's meaning require a new type version; a producer must retain
 the known notifications needed to synchronize existing resource families.
 Do not add emails or full representations to the thin event profile.
 
+## Changes in 0.1.0-draft.2
+
+This draft adds the `team` and `team_membership` families: unit PUT and GET,
+per-organization team lists, per-team membership lists, their event types, and
+runner coverage in the existing provisioning scenarios. Every other request
+shape and meaning is unchanged from `0.1.0-draft.1`, but exact-match draft
+negotiation means consoles and instances move to `0.1.0-draft.2` together.
+
 ## Accepted technical decisions
 
 | Subject | Preserved outcome |
 | --- | --- |
-| Resource keys | Console-generated UUIDs; natural domain and compound membership keys |
+| Resource keys | Console-generated UUIDs; natural domain and compound membership and team membership keys |
 | Member and principal identity | UUID identifies a member resource; `(issuer, subject)` identifies a principal; email is the pre-provisioning fallback; explicit binding and one-account-per-principal rules are outside this draft |
 | Replacement and concurrency | Full-state PUT, optional If-Match with the documented weak comparison, ETag derived from microsecond updated_at, last writer wins otherwise |
 | Resource lifecycle | Suspension retains unique keys; scheduled deletion and retention-based purge require an extension |
@@ -42,6 +50,7 @@ Do not add emails or full representations to the thin event profile.
 | Audit actors | Exclusive internal user/URI actor; reserved URI treatment for CLI and, in a lifecycle extension, erased actors |
 | Publication ordering | Explicit sequence and publication horizon, gaps allowed, no commit-order promise |
 | Publication isolation | Transactional publication table outside tenant RLS, protected against forged cross-tenant writes |
+| Teams | Flat organization-scoped teams; a team membership requires the member's organization membership; no team roles, owners, or last-owner rule; removal by suspension |
 
 ## Coverage boundaries
 
@@ -54,12 +63,12 @@ certify other consumers.
 | --- | --- | --- |
 | Contract artifacts | OpenAPI, schemas, examples and scenario definitions | `make validate` checks static consistency; it does not prove runtime behavior |
 | Discovery, mTLS, request IDs and rate limiting | Required | Runner checks HTTP/TLS behavior; application tests verify log correlation and rejected writes without mutation |
-| Five resource PUTs, normalization, strict bodies, conflicts and last-owner protection | Required | Runner exercises S-01-S-13, including concurrent owner transitions; application tests verify durable state and side effects |
+| Seven resource PUTs, normalization, strict bodies, conflicts, team parents and last-owner protection | Required | Runner exercises S-01-S-13, including concurrent owner transitions; application tests verify durable state and side effects |
 | Unit GET, ETags, lists, cursor capture, replay, retention and conditional PUT | Required | Deferred by the runner; application tests must cover reads, concurrency and reconstruction |
 | Transactional audit/publication and effective-write events | Required | Deferred by the runner; application fixtures must test rollback, isolation, reversed commit order and publication progress |
 | Signed webhooks and autonomous consumer recovery | Delivery wire protocol specified | Deferred by the runner; applications own delivery/recovery tests and subscription, worker and secret lifecycle design |
 | Simultaneous local-console and provisioning writes | Scenario S-27 specifies shared invariants when coexistence is supported | Deferred by the runner; applications define ownership and test concurrent writers |
-| Full discovery catalogue, business resources, adoption, explicit identities, provider logout, deletion and purge | Application extensions outside this draft | No runner certification; each application documents and tests its extensions |
+| Full discovery catalogue, business resources, team roles and settings, adoption, explicit identities, provider logout, deletion and purge | Application extensions outside this draft | No runner certification; each application documents and tests its extensions |
 
 The runner's own controlled-server and fault-injection tests exercise discovery
 gating, transport failures and the implemented provisioning checks. They do not

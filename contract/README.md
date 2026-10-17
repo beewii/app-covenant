@@ -1,6 +1,6 @@
 # Common provisioning contract
 
-Status: shared draft `0.1.0-draft.1` for Beewii applications. This directory
+Status: shared draft `0.1.0-draft.2` for Beewii applications. This directory
 defines the target API independently of each application's implementation.
 Verify compatibility per profile; passing `provisioning` does not certify the
 full contract. See [coverage boundaries](evolution.md) for the runner's scope
@@ -13,7 +13,7 @@ Its normative files do not depend on Go packages or application implementations.
 | --- | --- |
 | [openapi.yaml](openapi.yaml) | OpenAPI 3.1.1 operations relative to an instance base URL |
 | [schemas/resources.schema.json](schemas/resources.schema.json) | Request, normalized representation, key, and response schemas |
-| [schemas/events.schema.json](schemas/events.schema.json) | Closed CloudEvents profile for the five resource families |
+| [schemas/events.schema.json](schemas/events.schema.json) | Closed CloudEvents profile for the seven resource families |
 | [protocol.md](protocol.md) | Normative transport, normalization, concurrency, and errors |
 | [synchronization.md](synchronization.md) | Normative lists, publication, recovery, and webhook protocol |
 | [evolution.md](evolution.md) | Compatibility, accepted decisions, and coverage boundaries |

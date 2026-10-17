@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Common provisioning resources, draft 0.1.0-draft.1",
+  "title": "Common provisioning resources, draft 0.1.0-draft.2",
   "$defs": {
     "UUID": {
       "type": "string",
@@ -104,7 +104,7 @@
           "minLength": 1
         },
         "contract_version": {
-          "const": "0.1.0-draft.1",
+          "const": "0.1.0-draft.2",
           "type": "string"
         }
       }
@@ -604,6 +604,212 @@
           "maxItems": 1000,
           "items": {
             "$ref": "#/$defs/MembershipItem"
+          }
+        },
+        "next_cursor": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Cursor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "TeamKey": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenant_id",
+        "organization_id",
+        "team_id"
+      ],
+      "properties": {
+        "tenant_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "organization_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "team_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      }
+    },
+    "TeamRepresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slug",
+        "name",
+        "status"
+      ],
+      "properties": {
+        "slug": {
+          "$ref": "#/$defs/Slug"
+        },
+        "name": {
+          "$ref": "#/$defs/Name"
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        }
+      }
+    },
+    "TeamRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slug",
+        "name",
+        "status"
+      ],
+      "properties": {
+        "slug": {
+          "type": "string",
+          "description": "Normalize and validate under protocol.md after decoding. JSON Schema alone does not enforce the normalized value or its UTF-8 byte count."
+        },
+        "name": {
+          "type": "string",
+          "description": "Normalize and validate under protocol.md after decoding. JSON Schema alone does not enforce the normalized value or its UTF-8 byte count."
+        },
+        "status": {
+          "type": "string",
+          "description": "Trim Unicode whitespace, then require active or suspended; case-sensitive."
+        }
+      }
+    },
+    "TeamItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "representation",
+        "etag"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/TeamKey"
+        },
+        "representation": {
+          "$ref": "#/$defs/TeamRepresentation"
+        },
+        "etag": {
+          "$ref": "#/$defs/ETag"
+        }
+      }
+    },
+    "TeamPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/TeamItem"
+          }
+        },
+        "next_cursor": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Cursor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "TeamMembershipKey": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenant_id",
+        "organization_id",
+        "team_id",
+        "member_id"
+      ],
+      "properties": {
+        "tenant_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "organization_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "team_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "member_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      }
+    },
+    "TeamMembershipRepresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/Status"
+        }
+      }
+    },
+    "TeamMembershipRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "Trim Unicode whitespace, then require active or suspended; case-sensitive."
+        }
+      }
+    },
+    "TeamMembershipItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "representation",
+        "etag"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/TeamMembershipKey"
+        },
+        "representation": {
+          "$ref": "#/$defs/TeamMembershipRepresentation"
+        },
+        "etag": {
+          "$ref": "#/$defs/ETag"
+        }
+      }
+    },
+    "TeamMembershipPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/TeamMembershipItem"
           }
         },
         "next_cursor": {

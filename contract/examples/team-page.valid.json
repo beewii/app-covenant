@@ -1,0 +1,18 @@
+{
+  "items": [
+    {
+      "key": {
+        "tenant_id": "00000000-0000-0000-0000-000000000101",
+        "organization_id": "00000000-0000-0000-0000-000000000102",
+        "team_id": "00000000-0000-0000-0000-000000000104"
+      },
+      "representation": {
+        "slug": "platform",
+        "name": "Platform team",
+        "status": "active"
+      },
+      "etag": "W/\"u-1790812800123456\""
+    }
+  ],
+  "next_cursor": null
+}

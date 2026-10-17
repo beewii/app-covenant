@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: Common provisioning contract
-  version: 0.1.0-draft.1
+  version: 0.1.0-draft.2
   description: Shared provisioning draft for Beewii applications. Normative protocol.md
     and synchronization.md define semantics beyond schemas.
 jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
@@ -629,6 +629,246 @@ paths:
         '410':
           $ref: '#/components/responses/CursorExpired'
       description: Both statuses; ascending immutable keys; no cross-page snapshot. See synchronization.md.
+  /tenants/{tenantID}/organizations/{organizationID}/teams/{teamID}:
+    parameters:
+    - $ref: '#/components/parameters/TenantID'
+    - $ref: '#/components/parameters/OrganizationID'
+    - $ref: '#/components/parameters/TeamID'
+    get:
+      operationId: getTeam
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      responses:
+        '200':
+          description: Normalized resource.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/resources.schema.json#/$defs/TeamRepresentation
+              examples:
+                example:
+                  externalValue: ./examples/team-representation.valid.json
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    put:
+      operationId: putTeam
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Normalized resource.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/resources.schema.json#/$defs/TeamRepresentation
+              examples:
+                example:
+                  externalValue: ./examples/team-representation.valid.json
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+      description: Full-state create, update or no-op; always 200. Normalize before comparison. Body maximum
+        1048576 bytes; required roles and last-owner rules apply. See protocol.md.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas/resources.schema.json#/$defs/TeamRequest
+            examples:
+              canonical:
+                externalValue: ./examples/team-request.valid.json
+              normalization:
+                externalValue: ./examples/team-normalization.valid.json
+  /tenants/{tenantID}/organizations/{organizationID}/teams:
+    parameters:
+    - $ref: '#/components/parameters/TenantID'
+    - $ref: '#/components/parameters/OrganizationID'
+    get:
+      operationId: listTeams
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/ListCursor'
+      responses:
+        '200':
+          description: Successful response.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/resources.schema.json#/$defs/TeamPage
+              examples:
+                example:
+                  externalValue: ./examples/team-page.valid.json
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '410':
+          $ref: '#/components/responses/CursorExpired'
+      description: Both statuses; ascending immutable keys; no cross-page snapshot. See synchronization.md.
+  /tenants/{tenantID}/organizations/{organizationID}/teams/{teamID}/members/{memberID}:
+    parameters:
+    - $ref: '#/components/parameters/TenantID'
+    - $ref: '#/components/parameters/OrganizationID'
+    - $ref: '#/components/parameters/TeamID'
+    - $ref: '#/components/parameters/MemberID'
+    get:
+      operationId: getTeamMembership
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      responses:
+        '200':
+          description: Normalized resource.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/resources.schema.json#/$defs/TeamMembershipRepresentation
+              examples:
+                example:
+                  externalValue: ./examples/team-membership-representation.valid.json
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    put:
+      operationId: putTeamMembership
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Normalized resource.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/resources.schema.json#/$defs/TeamMembershipRepresentation
+              examples:
+                example:
+                  externalValue: ./examples/team-membership-representation.valid.json
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+      description: Full-state create, update or no-op; always 200. Normalize before comparison. Body maximum
+        1048576 bytes; required roles and last-owner rules apply. See protocol.md.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas/resources.schema.json#/$defs/TeamMembershipRequest
+            examples:
+              canonical:
+                externalValue: ./examples/team-membership-request.valid.json
+              normalization:
+                externalValue: ./examples/team-membership-normalization.valid.json
+  /tenants/{tenantID}/organizations/{organizationID}/teams/{teamID}/members:
+    parameters:
+    - $ref: '#/components/parameters/TenantID'
+    - $ref: '#/components/parameters/OrganizationID'
+    - $ref: '#/components/parameters/TeamID'
+    get:
+      operationId: listTeamMemberships
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/ListCursor'
+      responses:
+        '200':
+          description: Successful response.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/resources.schema.json#/$defs/TeamMembershipPage
+              examples:
+                example:
+                  externalValue: ./examples/team-membership-page.valid.json
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '410':
+          $ref: '#/components/responses/CursorExpired'
+      description: Both statuses; ascending immutable keys; no cross-page snapshot. See synchronization.md.
   /events/cursor:
     get:
       operationId: captureEventCursor
@@ -707,6 +947,12 @@ components:
         $ref: ./schemas/resources.schema.json#/$defs/UUID
     OrganizationID:
       name: organizationID
+      in: path
+      required: true
+      schema:
+        $ref: ./schemas/resources.schema.json#/$defs/UUID
+    TeamID:
+      name: teamID
       in: path
       required: true
       schema:
