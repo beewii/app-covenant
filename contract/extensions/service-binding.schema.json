@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Service binding extension to draft 0.1.0-draft.2",
+  "$defs": {
+    "ServiceID": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16,
+      "pattern": "^[a-z][a-z0-9]{0,15}(?![\\s\\S])",
+      "description": "The provider's application ID."
+    },
+    "Endpoint": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048,
+      "pattern": "^https?://[^/?#@\\s]+(?:/[^?#\\s]*)?(?![\\s\\S])",
+      "x-maxUtf8Bytes": 2048,
+      "description": "Absolute URL without userinfo, query or fragment. Also require https outside a development mode under service-binding.md."
+    },
+    "Audience": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]*(?![\\s\\S])",
+      "x-maxUtf8Bytes": 255,
+      "description": "Value required in the aud claim of the provider's tokens. Also enforce the UTF-8 byte limit; maxLength counts characters."
+    },
+    "ServiceBindingKey": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenant_id",
+        "service_id"
+      ],
+      "properties": {
+        "tenant_id": {
+          "$ref": "../schemas/resources.schema.json#/$defs/UUID"
+        },
+        "service_id": {
+          "$ref": "#/$defs/ServiceID"
+        }
+      }
+    },
+    "ServiceBindingRepresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "endpoint",
+        "audience",
+        "status"
+      ],
+      "properties": {
+        "endpoint": {
+          "$ref": "#/$defs/Endpoint"
+        },
+        "audience": {
+          "$ref": "#/$defs/Audience"
+        },
+        "status": {
+          "$ref": "../schemas/resources.schema.json#/$defs/Status"
+        }
+      }
+    },
+    "ServiceBindingRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "endpoint",
+        "audience",
+        "status"
+      ],
+      "properties": {
+        "endpoint": {
+          "$ref": "#/$defs/Endpoint"
+        },
+        "audience": {
+          "$ref": "#/$defs/Audience"
+        },
+        "status": {
+          "$ref": "../schemas/resources.schema.json#/$defs/Status"
+        }
+      }
+    },
+    "ServiceBindingItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "representation",
+        "etag"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/ServiceBindingKey"
+        },
+        "representation": {
+          "$ref": "#/$defs/ServiceBindingRepresentation"
+        },
+        "etag": {
+          "$ref": "../schemas/resources.schema.json#/$defs/ETag"
+        }
+      }
+    },
+    "ServiceBindingPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/ServiceBindingItem"
+          }
+        },
+        "next_cursor": {
+          "oneOf": [
+            {
+              "$ref": "../schemas/resources.schema.json#/$defs/Cursor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "ServiceBindingEventData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resource_type",
+        "key",
+        "etag"
+      ],
+      "properties": {
+        "resource_type": {
+          "const": "service_binding",
+          "type": "string"
+        },
+        "key": {
+          "$ref": "#/$defs/ServiceBindingKey"
+        },
+        "etag": {
+          "$ref": "../schemas/resources.schema.json#/$defs/ETag"
+        }
+      },
+      "description": "data of a service_binding.updated.v1 event; the envelope follows synchronization.md."
+    }
+  }
+}

@@ -51,6 +51,7 @@ negotiation means consoles and instances move to `0.1.0-draft.2` together.
 | Publication ordering | Explicit sequence and publication horizon, gaps allowed, no commit-order promise |
 | Publication isolation | Transactional publication table outside tenant RLS, protected against forged cross-tenant writes |
 | Teams | Flat organization-scoped teams; a team membership requires the member's organization membership; no team roles, owners, or last-owner rule; removal by suspension |
+| Service bindings | Extension outside the draft, no version negotiation: the [service binding](extensions/service-binding.md) resource is served only by applications that consume a provider, keyed by tenant and provider application ID, written by the control plane, never carrying a credential, and enabled by discovery or configuration; the draft, its runner and its closed manifest and event profile are unchanged |
 
 ## Coverage boundaries
 

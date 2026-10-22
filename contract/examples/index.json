@@ -507,6 +507,37 @@
       "schema_valid": true,
       "contract_valid": true,
       "http_status": 500
+    },
+    {
+      "file": "service-binding-request.valid.json",
+      "schema": "../extensions/service-binding.schema.json#/$defs/ServiceBindingRequest",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "service-binding-representation.valid.json",
+      "schema": "../extensions/service-binding.schema.json#/$defs/ServiceBindingRepresentation",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "service-binding-request.invalid.json",
+      "schema": "../extensions/service-binding.schema.json#/$defs/ServiceBindingRequest",
+      "schema_valid": false,
+      "contract_valid": false,
+      "reason": "A binding never carries a credential; unknown property, HTTP 400 invalid_json."
+    },
+    {
+      "file": "service-binding-page.valid.json",
+      "schema": "../extensions/service-binding.schema.json#/$defs/ServiceBindingPage",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "service-binding-event-data.valid.json",
+      "schema": "../extensions/service-binding.schema.json#/$defs/ServiceBindingEventData",
+      "schema_valid": true,
+      "contract_valid": true
     }
   ]
 }

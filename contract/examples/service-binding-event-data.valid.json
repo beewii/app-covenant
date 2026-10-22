@@ -1,0 +1,8 @@
+{
+  "resource_type": "service_binding",
+  "key": {
+    "tenant_id": "00000000-0000-0000-0000-000000000101",
+    "service_id": "xolo"
+  },
+  "etag": "W/\"u-1790812800123456\""
+}
