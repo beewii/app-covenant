@@ -20,6 +20,7 @@ Its normative files do not depend on Go packages or application implementations.
 | [examples/index.json](examples/index.json) | Fixture expectations and schema pointers |
 | [conformance.md](conformance.md) | Requirements, conformance scenarios and runner coverage |
 | [validation.md](validation.md) | Static validation procedure and its limits |
+| [extensions/service-binding.md](extensions/service-binding.md) | Service binding extension, outside the draft, and its [schema](extensions/service-binding.schema.json) |
 
 MUST, MUST NOT, SHOULD, and MAY express requirements. OpenAPI defines the wire
 surface; JSON Schema defines structural constraints; the prose additionally

@@ -50,7 +50,7 @@ def walk(value, base):
 spec = root / "openapi.yaml"
 validate(document(spec), base_uri=spec.as_uri())
 registry = Registry(retrieve=lambda uri: Resource.from_contents(json.loads(local(uri)[0].read_text())))
-for path in (root / "schemas").glob("*.json"):
+for path in [*(root / "schemas").glob("*.json"), *(root / "extensions").glob("*.json")]:
     Draft202012Validator.check_schema(document(path))
 for path in root.rglob("*"):
     if not path.is_file():
@@ -68,7 +68,7 @@ for path in root.rglob("*"):
                 local(urljoin(path.as_uri(), link))
 index = root / "examples/index.json"
 fixtures = json.loads(index.read_text())["fixtures"]
-assert len(fixtures) == 73
+assert len(fixtures) == 78
 assert {f["file"] for f in fixtures} == {p.name for p in index.parent.glob("*.json") if p != index}
 for fixture in fixtures:
     uri = urljoin(index.as_uri(), fixture["schema"])
@@ -86,4 +86,4 @@ for fixture in fixtures:
         assert normalized == fixture["expected_representation"], fixture["file"]
     if fixture["file"] == "tenant-byte-limit.invalid.json":
         assert len(data["name"].encode()) == 202 and fixture["contract_valid"] is False
-print("OpenAPI, JSON Schema, 73 examples and local references passed")
+print("OpenAPI, JSON Schema, 78 examples and local references passed")
