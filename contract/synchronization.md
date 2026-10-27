@@ -116,29 +116,37 @@ choice: the instance then stores the empty value, the representation omits
 
 A control plane that writes members keeps, durably, a desired representation of
 each member: the one it last wrote or adopted. For each instance it also keeps
-the ETag that its last successful PUT of that member returned. It reads the
-member back after an event it cannot attribute to one of its own writes. It
-MUST adopt the returned `locale`, including its absence, as the person's choice
-only when all of these hold:
+the ETag that its last successful PUT of that member returned, recorded durably
+in the same step as that PUT's outcome. It handles each member one step at a
+time across all instances: an event, a read-back or a PUT for a member starts
+only after the previous one for that member is answered. An event that arrives
+meanwhile waits, and the control plane does not checkpoint past it until it is
+handled. A PUT whose response is lost stays unanswered until the control plane
+retries it with the same body and condition and gets an answer.
 
-- the representation differs from its desired representation only by `locale`;
-- its ETag is not the one recorded for the control plane's last PUT to that
-  instance;
-- no write of the control plane to that member on that instance is still
-  unanswered.
+An event whose ETag is the one recorded for the control plane's last PUT to
+that instance is its own write. After any other member event, the control plane
+reads the member back. A read-back equal to the desired representation records
+its ETag as the control plane's own. It MUST adopt the returned `locale`,
+including its absence, as the person's choice when the representation differs
+from its desired representation only by `locale` and its ETag is not the one
+recorded for its last PUT to that instance. Any other difference is handled by
+its own reconciliation rules, outside this draft.
 
-Otherwise the read-back is not a person's choice: it is a state the control
-plane's pending or recorded write explains, or a difference that its own
-reconciliation rules, outside this draft, handle. Adopting records the value as
-desired and writes it to every other instance that supports this draft, never
-back to the instance that changed it. Each such propagation PUT carries
-`If-Match` with the last ETag the control plane read from or recorded for that
-instance. A `412 precondition_failed` means the member changed there meanwhile:
-the control plane reads it back and applies this rule again before any retry,
-so a choice made concurrently in that instance is adopted instead of
-overwritten. Concurrent choices in several instances therefore converge on the
-last one the control plane adopts. The event stays an invalidation notice: the
-value is always read by GET, never carried in the event.
+Adopting records the value as desired, then writes the desired representation
+to every other instance that supports this draft, never back to the instance
+that changed it. Each PUT is built from the desired representation when it is
+sent, never from an earlier one, and carries `If-Match` with the ETag the
+control plane last read from or recorded for that instance. A
+`412 precondition_failed` means the member changed there meanwhile: the control
+plane reads it back and applies the adoption rule before writing again, so a
+choice made concurrently in that instance is adopted instead of overwritten,
+and the other instances are then written with that newer value. Because each
+member is handled one step at a time and each PUT carries the current desired
+value, every instance that supports this draft ends on the last value the
+control plane adopts once its writes are answered. The event stays an
+invalidation notice: the value is always read by GET, never carried in the
+event.
 
 ## Cursor capture and event pages (R-12)
 
