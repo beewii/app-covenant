@@ -158,6 +158,14 @@ outside this draft. An application keeps any valid tag and serves the closest
 language it supports, falling back to its default; it never rejects a valid tag
 because it does not offer that language.
 
+`locale` is the one member field an instance MAY also change itself, including
+while the control plane owns the `member` family: a person can choose their
+language in any application. Such a local change writes only `locale`, stores a
+value valid under the rule above, and publishes its event as described in
+[Instance-written locale](synchronization.md#instance-written-locale). Every
+other member field stays owned as before. A later control-plane PUT replaces
+`locale` like any other field: the last write wins.
+
 All other member fields are required; no implicit role or status default is
 permitted. Member writes only declare the
 tenant account: no identity binding, invitation email, or implicit membership

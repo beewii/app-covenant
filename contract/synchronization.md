@@ -65,7 +65,7 @@ closed profile. References are still identifiers and must be access-controlled.
 | `tenant` | `tenant.created.v1`, `tenant.updated.v1` | `tenant.status_changed.v1` |
 | `tenant_domain` | `tenant_domain.created.v1`, `tenant_domain.updated.v1` | `tenant_domain.status_changed.v1` |
 | `organization` | `organization.created.v1`, `organization.updated.v1` | `organization.status_changed.v1` |
-| `member` | `member.created.v1`, `member.updated.v1` | `member.status_changed.v1`, `member.tenant_role_changed.v1` |
+| `member` | `member.created.v1`, `member.updated.v1` | `member.status_changed.v1`, `member.tenant_role_changed.v1`, `member.updated.v1` (instance-written locale) |
 | `organization_membership` | `organization_membership.created.v1`, `organization_membership.updated.v1` | `organization_membership.granted.v1`, `organization_membership.role_changed.v1`, `organization_membership.status_changed.v1` |
 | `team` | `team.created.v1`, `team.updated.v1` | `team.status_changed.v1` |
 | `team_membership` | `team_membership.created.v1`, `team_membership.updated.v1` | `team_membership.granted.v1`, `team_membership.status_changed.v1` |
@@ -98,6 +98,25 @@ and commit-order numbering are NOT guaranteed. Publication must eventually
 advance after outstanding transactions settle. A client must never advance
 past an event that can become visible later. `MAX(sequence)` over visible
 rows alone cannot establish this horizon.
+
+### Instance-written locale
+
+When an instance changes a member's `locale` itself, the change, its audit fact
+and its publication commit atomically like any local fact. It emits exactly one
+`member.updated.v1` for the member, with a request ID the instance generated.
+It never reuses a request ID received from the control plane, so the event
+cannot be mistaken for the echo of a control-plane write. Choosing the value
+already stored is a no-op and emits nothing.
+
+A control plane that writes members reads the member back after an event whose
+request ID it did not issue. When the returned representation differs from its
+desired state only by `locale`, it MUST adopt that `locale` as the person's
+choice, record it as its desired value, and write it to every other instance
+that supports this draft, instead of rewriting the instance that changed it.
+Any other difference keeps the control plane's own reconciliation rules.
+Concurrent choices in several instances converge on the last one the control
+plane adopts. The event stays an invalidation notice: the value is always read
+by GET, never carried in the event.
 
 ## Cursor capture and event pages (R-12)
 
