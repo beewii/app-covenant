@@ -12,7 +12,7 @@ release or a route. The configured endpoint is trusted configuration.
 release, not necessarily SemVer), and `contract_version` (the contract release).
 All three are nonempty strings. The console MUST read and validate the
 manifest before any write and after an instance upgrade or reconnection. This
-draft requires exact support for `0.1.0-draft.2`. Missing, malformed, unknown,
+draft requires exact support for `0.1.0-draft.3`. Missing, malformed, unknown,
 or unsupported contract versions stop writes and report incompatibility; a
 legacy instance without a manifest is not conformant. The minimal manifest
 does not advertise resources, custom roles, identity providers, or ownership.
@@ -47,7 +47,7 @@ positive integer number of seconds. Clients back off with jitter.
 | Tenant | `/tenants/{tenantID}` | `tenant_id` | `slug`, `name`, `status` |
 | Domain | `/tenants/{tenantID}/domains/{hostname}` | `tenant_id`, `hostname` | `status` |
 | Organization | `/tenants/{tenantID}/organizations/{organizationID}` | `tenant_id`, `organization_id` | `slug`, `name`, `status` |
-| Member | `/tenants/{tenantID}/members/{memberID}` | `tenant_id`, `member_id` | `email`, optional `display_name`, `tenant_role`, `status` |
+| Member | `/tenants/{tenantID}/members/{memberID}` | `tenant_id`, `member_id` | `email`, optional `display_name`, optional `locale`, `tenant_role`, `status` |
 | Membership | `/tenants/{tenantID}/organizations/{organizationID}/members/{memberID}` | `tenant_id`, `organization_id`, `member_id` | `role`, `status` |
 | Team | `/tenants/{tenantID}/organizations/{organizationID}/teams/{teamID}` | `tenant_id`, `organization_id`, `team_id` | `slug`, `name`, `status` |
 | Team membership | `/tenants/{tenantID}/organizations/{organizationID}/teams/{teamID}/members/{memberID}` | `tenant_id`, `organization_id`, `team_id`, `member_id` | `status` |
@@ -124,6 +124,7 @@ Apply normalization before validation and comparison with stored state:
 | `hostname` | Trim Unicode whitespace, lowercase | 1-253 ASCII bytes; DNS labels of 1-63 bytes, same alphabet/boundaries as slug; no IP address, scheme, port, path, trailing dot, or shared application hostname |
 | `email` | Trim Unicode whitespace, lowercase | 1-320 UTF-8 bytes, contains `@`, no U+0000-U+001F or U+007F |
 | `display_name` | Trim Unicode whitespace | 0-200 UTF-8 bytes; no U+0000-U+001F or U+007F |
+| `locale` | Trim Unicode whitespace | Empty, or a canonical language tag: 2-3 lowercase letters, then optionally `-` and a 4-letter script with only its first letter uppercase, then optionally `-` and a 2-letter uppercase or 3-digit region; at most 12 ASCII bytes |
 | `status` (except member) | Trim Unicode whitespace | Exactly `active` or `suspended` |
 | `status` (member) | None | Exactly `active` or `suspended` |
 | `tenant_role` | Trim Unicode whitespace | Exactly `owner` or `member`, required |
@@ -146,8 +147,19 @@ Request string schemas allow surrounding whitespace and uppercase that are
 normalized by the server; their structural validity alone is insufficient.
 
 Omitting `display_name` clears it. An empty normalized display name is omitted
-from the returned member representation. All other fields are required; no
-implicit role or status default is permitted. Member writes only declare the
+from the returned member representation.
+
+`locale` is the person's preferred language for the application's interface.
+Omitting it clears it, and an empty normalized value is omitted from the
+returned representation, like `display_name`. Its case is significant and never
+rewritten: `fr-FR` is valid, `fr-fr`, `FR` and `fr_FR` are
+`400 invalid_representation`. Variants, extensions and private-use subtags are
+outside this draft. An application keeps any valid tag and serves the closest
+language it supports, falling back to its default; it never rejects a valid tag
+because it does not offer that language.
+
+All other member fields are required; no implicit role or status default is
+permitted. Member writes only declare the
 tenant account: no identity binding, invitation email, or implicit membership
 is created. Explicit `(issuer, subject)` binding is outside this draft.
 

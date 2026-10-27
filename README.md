@@ -5,7 +5,7 @@ organization. It provides the normative contract and an independent HTTP
 conformance runner, so applications can verify the same interface without
 sharing implementation code.
 
-Module: `github.com/beewii/app-covenant`. Contract: `0.1.0-draft.2`.
+Module: `github.com/beewii/app-covenant`. Contract: `0.1.0-draft.3`.
 See the [contract](contract/README.md), [scenarios](contract/conformance.md),
 and [coverage boundaries](contract/evolution.md). License: MIT.
 
@@ -17,7 +17,7 @@ needed to build or test it.
 
 ```sh
 make verify    # Contract validation, formatting, vet, race tests, build
-make validate  # OpenAPI, JSON Schemas, 78 examples and local references
+make validate  # OpenAPI, JSON Schemas, 83 examples and local references
 make test      # Controlled servers and fault injection
 make build     # bin/provisioning-conformance
 ```

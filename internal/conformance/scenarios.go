@@ -74,6 +74,13 @@ func buildPlan(reserved string) []step {
 		put("S-06", fmt.Sprintf("reactivate-%d", i), path, bodies[i])
 	}
 	put("S-06", "clear-display-name", member, omitted(memberBody, "display_name"))
+	// locale is optional: set, changed, and cleared by omission or emptiness.
+	put("S-06", "set-locale", member, changed(memberBody, "locale", "pt-BR"))
+	put("S-06", "change-locale", member, changed(memberBody, "locale", "zh-Hant-TW"))
+	put("S-06", "clear-locale", member, memberBody)
+	put("S-06", "unsupported-locale-kept", member, changed(memberBody, "locale", "es-419"))
+	add("S-07", "locale-trimmed", member, changed(memberBody, "locale", " fr "), 200, "", changed(memberBody, "locale", "fr"))
+	add("S-07", "empty-locale-omitted", member, changed(memberBody, "locale", " "), 200, "", memberBody)
 	secondTeam := org + "/teams/" + uuid()
 	put("S-06", "second-team", secondTeam, changed(teamBody, "slug", "second-"+token()))
 	put("S-06", "member-in-second-team", secondTeam+"/members/"+mid, bodies[6])
@@ -123,6 +130,14 @@ func buildPlan(reserved string) []step {
 		}
 	}
 	bad("padded-member-status", member, changed(memberBody, "status", " active "), 400, "invalid_representation")
+	for _, locale := range []string{"FR", "fr-fr", "fr_FR", "en-us", "english", "e", "fr-Latn-fr", "en-US-x-test", "zh-hant-TW", "de-CH-1996"} {
+		bad("non-canonical-locale-"+locale, member, changed(memberBody, "locale", locale), 400, "invalid_representation")
+	}
+	var nullLocale map[string]any
+	_ = json.Unmarshal([]byte(memberBody), &nullLocale)
+	nullLocale["locale"] = nil
+	nullLocaleBody, _ := json.Marshal(nullLocale)
+	bad("null-locale", member, string(nullLocaleBody), 400, "invalid_representation")
 	for _, role := range []struct{ path, body, key string }{{member, memberBody, "tenant_role"}, {membership, bodies[4], "role"}} {
 		bad("uppercase-role", role.path, changed(role.body, role.key, "OWNER"), 400, "invalid_representation")
 	}

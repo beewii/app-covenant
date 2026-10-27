@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Provisioning CloudEvents 1.0 profile, draft 0.1.0-draft.2",
+  "title": "Provisioning CloudEvents 1.0 profile, draft 0.1.0-draft.3",
   "type": "object",
   "additionalProperties": false,
   "required": [

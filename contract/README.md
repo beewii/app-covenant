@@ -1,6 +1,6 @@
 # Common provisioning contract
 
-Status: shared draft `0.1.0-draft.2` for Beewii applications. This directory
+Status: shared draft `0.1.0-draft.3` for Beewii applications. This directory
 defines the target API independently of each application's implementation.
 Verify compatibility per profile; passing `provisioning` does not certify the
 full contract. See [coverage boundaries](evolution.md) for the runner's scope

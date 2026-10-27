@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Common provisioning resources, draft 0.1.0-draft.2",
+  "title": "Common provisioning resources, draft 0.1.0-draft.3",
   "$defs": {
     "UUID": {
       "type": "string",
@@ -86,6 +86,12 @@
       "x-maxUtf8Bytes": 200,
       "description": "Normalized UTF-8 text. Also enforce byte length and normalization from protocol.md; maxLength counts characters."
     },
+    "Locale": {
+      "type": "string",
+      "maxLength": 12,
+      "pattern": "^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?$",
+      "description": "Canonical BCP 47 language tag limited to language, optional script and optional region, for example fr, en, es, pt-BR, zh-Hant-TW or es-419. Case is significant and never rewritten."
+    },
     "Manifest": {
       "type": "object",
       "additionalProperties": false,
@@ -104,7 +110,7 @@
           "minLength": 1
         },
         "contract_version": {
-          "const": "0.1.0-draft.2",
+          "const": "0.1.0-draft.3",
           "type": "string"
         }
       }
@@ -436,6 +442,9 @@
         "display_name": {
           "$ref": "#/$defs/DisplayName"
         },
+        "locale": {
+          "$ref": "#/$defs/Locale"
+        },
         "tenant_role": {
           "$ref": "#/$defs/TenantRole"
         },
@@ -460,6 +469,10 @@
         "display_name": {
           "type": "string",
           "description": "Normalize and validate under protocol.md after decoding. JSON Schema alone does not enforce the normalized value or its UTF-8 byte count."
+        },
+        "locale": {
+          "type": "string",
+          "description": "Trim Unicode whitespace, then require the canonical language tag of protocol.md; case-sensitive. Omitted or empty clears it."
         },
         "tenant_role": {
           "type": "string",
