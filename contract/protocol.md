@@ -160,8 +160,9 @@ because it does not offer that language.
 
 `locale` is the one member field an instance MAY also change itself, including
 while the control plane owns the `member` family: a person can choose their
-language in any application. Such a local change writes only `locale`, stores a
-value valid under the rule above, and publishes its event as described in
+language in any application. Such a local change writes only `locale`, sets a
+value valid under the rule above or clears it, and publishes its event as
+described in
 [Instance-written locale](synchronization.md#instance-written-locale). Every
 other member field stays owned as before. A later control-plane PUT replaces
 `locale` like any other field: the last write wins.

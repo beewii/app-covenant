@@ -34,7 +34,8 @@ Do not add emails or full representations to the thin event profile.
 
 This draft adds the optional member `locale`: a canonical language tag for the
 person's preferred interface language, written by the control plane with the
-rest of the member and returned by GET. A change is an ordinary member update,
+rest of the member, also writable by an instance as described below, and
+returned by GET. A change is an ordinary member update,
 so the event profile gains no type. Every other request shape and meaning is
 unchanged from `0.1.0-draft.2`. An instance at `0.1.0-draft.3` accepts a member
 without `locale`, so a console that supports both drafts writes the
@@ -44,8 +45,8 @@ advertise `0.1.0-draft.3`.
 The draft also lets an instance change a member's `locale` itself, so a person
 can choose their language in any application: the instance publishes one
 `member.updated.v1` with its own request ID, and a control plane adopts the
-value it reads back and writes it to the other instances instead of rewriting
-it. `locale` is the only member field shared this way; every other field keeps
+value it reads back and writes it to the other instances with `If-Match`
+instead of rewriting it. `locale` is the only member field shared this way; every other field keeps
 the family's owner. This amendment was made before any consumer implemented
 `0.1.0-draft.3`, so the version is unchanged.
 
@@ -70,7 +71,7 @@ negotiation means consoles and instances move to `0.1.0-draft.2` together.
 | Publication ordering | Explicit sequence and publication horizon, gaps allowed, no commit-order promise |
 | Publication isolation | Transactional publication table outside tenant RLS, protected against forged cross-tenant writes |
 | Teams | Flat organization-scoped teams; a team membership requires the member's organization membership; no team roles, owners, or last-owner rule; removal by suspension |
-| Member locale | Optional member field; canonical tag without variants or extensions; any valid tag is kept and the application serves the closest supported language; the only member field an instance may also write while the control plane owns the family, published as `member.updated.v1` with the instance's own request ID and adopted by the control plane; last write wins; no dedicated event type |
+| Member locale | Optional member field; canonical tag without variants or extensions; any valid tag is kept and the application serves the closest supported language; the only member field an instance may also write while the control plane owns the family, published as `member.updated.v1` with the instance's own request ID and adopted by the control plane only when its own pending or recorded writes do not explain the read-back; propagated with `If-Match` and re-read on `412`; last write wins; no dedicated event type |
 | Service bindings | Extension outside the draft, no version negotiation: the [service binding](extensions/service-binding.md) resource is served only by applications that consume a provider, keyed by tenant and provider application ID, written by the control plane, never carrying a credential, and enabled by discovery or configuration; the draft, its runner and its closed manifest and event profile are unchanged |
 
 ## Coverage boundaries
