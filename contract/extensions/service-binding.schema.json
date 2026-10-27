@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Service binding extension to draft 0.1.0-draft.2",
+  "title": "Service binding extension to draft 0.1.0-draft.3",
   "$defs": {
     "ServiceID": {
       "type": "string",

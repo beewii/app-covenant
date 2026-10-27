@@ -1,6 +1,6 @@
 # Service binding extension
 
-Status: extension outside the `0.1.0-draft.2` draft. It adds no field, family,
+Status: extension outside the `0.1.0-draft.3` draft. It adds no field, family,
 event type or requirement to the draft, and an application that does not serve
 it remains conformant. The draft's `provisioning` runner does not exercise it.
 

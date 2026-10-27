@@ -1,0 +1,7 @@
+{
+  "email": "owner@example.test",
+  "display_name": "Demo Owner",
+  "locale": "pt-BR",
+  "tenant_role": "owner",
+  "status": "active"
+}

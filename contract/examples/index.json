@@ -197,6 +197,51 @@
       }
     },
     {
+      "file": "member-locale-request.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/MemberRequest",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "member-locale-representation.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/MemberRepresentation",
+      "schema_valid": true,
+      "contract_valid": true
+    },
+    {
+      "file": "member-locale-normalization.valid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/MemberRequest",
+      "schema_valid": true,
+      "contract_valid": true,
+      "expected_representation": {
+        "email": "owner@example.test",
+        "locale": "fr",
+        "tenant_role": "owner",
+        "status": "active"
+      }
+    },
+    {
+      "file": "member-locale-noncanonical.invalid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/MemberRequest",
+      "schema_valid": true,
+      "contract_valid": false,
+      "reason": "locale is not a canonical tag after trimming; HTTP 400 invalid_representation."
+    },
+    {
+      "file": "member-locale-representation.invalid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/MemberRepresentation",
+      "schema_valid": false,
+      "contract_valid": false,
+      "reason": "A returned locale keeps its canonical case; fr-fr is never emitted."
+    },
+    {
+      "file": "member-locale-newline.invalid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/MemberRepresentation",
+      "schema_valid": false,
+      "contract_valid": false,
+      "reason": "A returned locale is trimmed; a trailing line feed is never emitted."
+    },
+    {
       "file": "organization-membership-request.valid.json",
       "schema": "../schemas/resources.schema.json#/$defs/MembershipRequest",
       "schema_valid": true,

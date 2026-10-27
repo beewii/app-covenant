@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: Common provisioning contract
-  version: 0.1.0-draft.2
+  version: 0.1.0-draft.3
   description: Shared provisioning draft for Beewii applications. Normative protocol.md
     and synchronization.md define semantics beyond schemas.
 jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
@@ -446,6 +446,8 @@ paths:
               examples:
                 example:
                   externalValue: ./examples/member-representation.valid.json
+                locale:
+                  externalValue: ./examples/member-locale-representation.valid.json
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -475,6 +477,10 @@ paths:
                 externalValue: ./examples/member-request.valid.json
               normalization:
                 externalValue: ./examples/member-normalization.valid.json
+              locale:
+                externalValue: ./examples/member-locale-request.valid.json
+              localeNormalization:
+                externalValue: ./examples/member-locale-normalization.valid.json
   /tenants/{tenantID}/members:
     parameters:
     - $ref: '#/components/parameters/TenantID'

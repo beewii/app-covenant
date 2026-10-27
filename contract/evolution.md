@@ -3,7 +3,7 @@
 ## Versions (R-15)
 
 `openapi: 3.1.1` identifies the specification format. `info.version` and the
-manifest's `contract_version` identify this contract: `0.1.0-draft.2`.
+manifest's `contract_version` identify this contract: `0.1.0-draft.3`.
 The manifest's `version` identifies the application. The base URL prefix has
 no version-negotiation meaning. Event type suffix `.v1` versions a payload
 meaning, independently of all of these.
@@ -30,6 +30,17 @@ an existing event's meaning require a new type version; a producer must retain
 the known notifications needed to synchronize existing resource families.
 Do not add emails or full representations to the thin event profile.
 
+## Changes in 0.1.0-draft.3
+
+This draft adds the optional member `locale`: a canonical language tag for the
+person's preferred interface language, written by the control plane with the
+rest of the member and returned by GET. A change is an ordinary member update,
+so the event profile gains no type. Every other request shape and meaning is
+unchanged from `0.1.0-draft.2`. An instance at `0.1.0-draft.3` accepts a member
+without `locale`, so a console that supports both drafts writes the
+`0.1.0-draft.2` shape unchanged and adds `locale` only for instances that
+advertise `0.1.0-draft.3`.
+
 ## Changes in 0.1.0-draft.2
 
 This draft adds the `team` and `team_membership` families: unit PUT and GET,
@@ -51,6 +62,7 @@ negotiation means consoles and instances move to `0.1.0-draft.2` together.
 | Publication ordering | Explicit sequence and publication horizon, gaps allowed, no commit-order promise |
 | Publication isolation | Transactional publication table outside tenant RLS, protected against forged cross-tenant writes |
 | Teams | Flat organization-scoped teams; a team membership requires the member's organization membership; no team roles, owners, or last-owner rule; removal by suspension |
+| Member locale | Optional member field owned with the member family; canonical tag without variants or extensions; any valid tag is kept and the application serves the closest supported language; no dedicated event type |
 | Service bindings | Extension outside the draft, no version negotiation: the [service binding](extensions/service-binding.md) resource is served only by applications that consume a provider, keyed by tenant and provider application ID, written by the control plane, never carrying a credential, and enabled by discovery or configuration; the draft, its runner and its closed manifest and event profile are unchanged |
 
 ## Coverage boundaries

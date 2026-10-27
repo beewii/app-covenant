@@ -42,13 +42,13 @@ func reply(w http.ResponseWriter, status int, body string) {
 	_, _ = io.WriteString(w, body)
 }
 
-const manifest = `{"name":"Controlled target","version":"test","contract_version":"0.1.0-draft.2"}`
+const manifest = `{"name":"Controlled target","version":"test","contract_version":"0.1.0-draft.3"}`
 
 func TestDiscoveryBlocksEveryWrite(t *testing.T) {
 	for _, tc := range []struct {
 		name, body string
 		status     int
-	}{{"missing", "{}", 404}, {"malformed", "{", 200}, {"unknown", `{"name":"x","version":"x","contract_version":"future"}`, 200}, {"blank", `{"name":"","version":"x","contract_version":"0.1.0-draft.2"}`, 200}, {"trailing", manifest + "{}", 200}, {"redirect", "{}", 302}} {
+	}{{"missing", "{}", 404}, {"malformed", "{", 200}, {"unknown", `{"name":"x","version":"x","contract_version":"future"}`, 200}, {"blank", `{"name":"","version":"x","contract_version":"0.1.0-draft.3"}`, 200}, {"trailing", manifest + "{}", 200}, {"redirect", "{}", 302}} {
 		t.Run(tc.name, func(t *testing.T) {
 			var writes atomic.Int32
 			r, _ := testRunner(t, func(w http.ResponseWriter, req *http.Request) {
@@ -480,5 +480,27 @@ func TestPlanCoversTeamFamilies(t *testing.T) {
 		if strings.HasSuffix(key, ":last_owner") {
 			t.Errorf("teams have no owner rule: %s", key)
 		}
+	}
+}
+
+func TestPlanCoversMemberLocale(t *testing.T) {
+	var set, cleared, trimmed, rejected int
+	for _, step := range buildPlan("reserved.example.test") {
+		if !strings.Contains(step.path, "/members/") || strings.Contains(step.path, "/organizations/") {
+			continue
+		}
+		switch {
+		case step.scenario == "S-06" && strings.Contains(step.body, `"locale"`) && step.want == step.body:
+			set++
+		case step.label == "clear-locale" && !strings.Contains(step.want, `"locale"`):
+			cleared++
+		case step.scenario == "S-07" && strings.Contains(step.label, "locale"):
+			trimmed++
+		case step.code == "invalid_representation" && strings.Contains(step.label, "locale"):
+			rejected++
+		}
+	}
+	if set < 3 || cleared != 1 || trimmed != 2 || rejected < 10 {
+		t.Fatalf("set=%d cleared=%d trimmed=%d rejected=%d", set, cleared, trimmed, rejected)
 	}
 }
