@@ -235,6 +235,13 @@
       "reason": "A returned locale keeps its canonical case; fr-fr is never emitted."
     },
     {
+      "file": "member-locale-newline.invalid.json",
+      "schema": "../schemas/resources.schema.json#/$defs/MemberRepresentation",
+      "schema_valid": false,
+      "contract_valid": false,
+      "reason": "A returned locale is trimmed; a trailing line feed is never emitted."
+    },
+    {
       "file": "organization-membership-request.valid.json",
       "schema": "../schemas/resources.schema.json#/$defs/MembershipRequest",
       "schema_valid": true,

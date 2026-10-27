@@ -17,7 +17,7 @@ needed to build or test it.
 
 ```sh
 make verify    # Contract validation, formatting, vet, race tests, build
-make validate  # OpenAPI, JSON Schemas, 83 examples and local references
+make validate  # OpenAPI, JSON Schemas, 84 examples and local references
 make test      # Controlled servers and fault injection
 make build     # bin/provisioning-conformance
 ```

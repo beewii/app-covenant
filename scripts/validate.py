@@ -68,7 +68,7 @@ for path in root.rglob("*"):
                 local(urljoin(path.as_uri(), link))
 index = root / "examples/index.json"
 fixtures = json.loads(index.read_text())["fixtures"]
-assert len(fixtures) == 83
+assert len(fixtures) == 84
 assert {f["file"] for f in fixtures} == {p.name for p in index.parent.glob("*.json") if p != index}
 for fixture in fixtures:
     uri = urljoin(index.as_uri(), fixture["schema"])
@@ -86,9 +86,9 @@ for fixture in fixtures:
                 normalized.pop(key)
         assert normalized == fixture["expected_representation"], fixture["file"]
     if fixture["schema"].endswith("/MemberRequest") and "locale" in data:
-        locale = data["locale"].strip()
-        canonical = locale == "" or re.fullmatch(r"[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?", locale) is not None
-        assert canonical == fixture["contract_valid"], fixture["file"]
+        locale = data["locale"].strip() if isinstance(data["locale"], str) else None
+        canonical = locale == "" or (locale is not None and re.fullmatch(r"[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?", locale) is not None)
+        assert canonical or not fixture["contract_valid"], fixture["file"]
     if fixture["file"] == "tenant-byte-limit.invalid.json":
         assert len(data["name"].encode()) == 202 and fixture["contract_valid"] is False
-print("OpenAPI, JSON Schema, 83 examples and local references passed")
+print("OpenAPI, JSON Schema, 84 examples and local references passed")

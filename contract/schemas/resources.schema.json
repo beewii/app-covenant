@@ -89,7 +89,7 @@
     "Locale": {
       "type": "string",
       "maxLength": 12,
-      "pattern": "^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?$",
+      "pattern": "^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?(?![\\s\\S])",
       "description": "Canonical BCP 47 language tag limited to language, optional script and optional region, for example fr, en, es, pt-BR, zh-Hant-TW or es-419. Case is significant and never rewritten."
     },
     "Manifest": {
