@@ -72,7 +72,10 @@ closed profile. References are still identifiers and must be access-controlled.
 
 Local creation uses the corresponding `created.v1` type except membership
 and team membership grants, which use `granted.v1`. The public `member` vocabulary maps existing
-internal `account.*` facts without exposing a storage table name.
+internal `account.*` facts without exposing a storage table name. An
+[instance-written locale](#instance-written-locale) is the one local change
+published with a PUT event type, `member.updated.v1`: the type does not tell
+which writer made the change, and only the control plane's own records do.
 
 Each effective PUT creates exactly one event, even if several fields change.
 An identical normalized PUT creates none. Local-console operations preserve
@@ -98,6 +101,52 @@ and commit-order numbering are NOT guaranteed. Publication must eventually
 advance after outstanding transactions settle. A client must never advance
 past an event that can become visible later. `MAX(sequence)` over visible
 rows alone cannot establish this horizon.
+
+### Instance-written locale
+
+When an instance changes a member's `locale` itself, the change, its audit fact
+and its publication commit atomically like any local fact; a rollback exposes
+none of them. It emits exactly one `member.updated.v1` for the member, with a
+request ID the instance generated. It never reuses a request ID received from
+the control plane. Both kinds of request ID share one syntax, so this guarantee
+is behavioral: an observer cannot check it from the event. Choosing the value
+already stored is a no-op and emits nothing. A person may also clear their
+choice: the instance then stores the empty value, the representation omits
+`locale`, and the application serves its default language.
+
+A control plane that writes members keeps, durably, a desired representation of
+each member: the one it last wrote or adopted. For each instance it also keeps
+the ETag that its last successful PUT of that member returned, recorded durably
+in the same step as that PUT's outcome. It handles each member one step at a
+time across all instances: an event, a read-back or a PUT for a member starts
+only after the previous one for that member is answered. An event that arrives
+meanwhile waits, and the control plane does not checkpoint past it until it is
+handled. A PUT whose response is lost stays unanswered until the control plane
+retries it with the same body and condition and gets an answer.
+
+An event whose ETag is the one recorded for the control plane's last PUT to
+that instance is its own write. After any other member event, the control plane
+reads the member back. A read-back equal to the desired representation records
+its ETag as the control plane's own. It MUST adopt the returned `locale`,
+including its absence, as the person's choice when the representation differs
+from its desired representation only by `locale` and its ETag is not the one
+recorded for its last PUT to that instance. Any other difference is handled by
+its own reconciliation rules, outside this draft.
+
+Adopting records the value as desired, then writes the desired representation
+to every other instance that supports this draft, never back to the instance
+that changed it. Each PUT is built from the desired representation when it is
+sent, never from an earlier one, and carries `If-Match` with the ETag the
+control plane last read from or recorded for that instance. A
+`412 precondition_failed` means the member changed there meanwhile: the control
+plane reads it back and applies the adoption rule before writing again, so a
+choice made concurrently in that instance is adopted instead of overwritten,
+and the other instances are then written with that newer value. Because each
+member is handled one step at a time and each PUT carries the current desired
+value, every instance that supports this draft ends on the last value the
+control plane adopts once its writes are answered. The event stays an
+invalidation notice: the value is always read by GET, never carried in the
+event.
 
 ## Cursor capture and event pages (R-12)
 
